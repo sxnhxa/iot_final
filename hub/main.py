@@ -16,6 +16,7 @@
 키보드 입력 (--fake 또는 --gestures keys):
   shake / flip / tap / double_tap / rotate / idle [conf]   동작 (conf 기본 0.95)
   > 문장                                                  폰 명령 (cube/cmd로 온 것처럼)
+  voice WAV경로                                           Whisper 음성 명령 (모델 옵션 필요)
   dark / bright                                           조도 (가짜 Arduino)
   night / day / now                                       시각 강제 (now = 실제 시계)
   turn 90 [초]                                            큐브를 수직축으로 돌리기 (다이얼 시험, 가짜 Arduino)
@@ -37,17 +38,21 @@ import time
 import traceback
 import urllib.request
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "hub"), str(ROOT / "llm")]   # llm/rules.py가 cube_tools를 바로 import함
 
-from llm.cube_tools import CONTEXT_KEYS, DEFAULT_MAPPING, MODE_PRESET, tool_result  # noqa: E402
+from llm import rules  # noqa: E402
+from llm.cube_tools import CONTEXT_KEYS, DEFAULT_MAPPING, MODE_PRESET, tool_result, validate  # noqa: E402
 from hub.dial import Dial  # noqa: E402
+from hub.stt import TranscriptionError, light_command, transcribe  # noqa: E402
 
 PRIO_CMD, PRIO_EVENT, PRIO_GESTURE = 0, 1, 2          # P3: 겹치면 명령 먼저
 MODE_KO = {"study": "공부", "sleep": "수면", "away": "외출", "none": "없음"}
 GESTURES_ALL = ["shake", "flip", "tap", "double_tap", "rotate", "idle"]
+VOICE_LIGHT_INTENTS = {"불 켜줘": ("light_on",), "불 꺼줘": ("light_off",)}
 
 
 def echo(msg):
@@ -159,14 +164,15 @@ class Hub:
                     self.log("error", where=item[0], error=traceback.format_exc())
                 finally:
                     self.busy = False
+                    self.q.task_done()
             self.tick()
 
     def handle(self, item):
         kind, val = item
         if kind == "gesture":
             self.on_gesture(val)
-        elif kind == "cmd":
-            self.on_command(val)
+        elif kind in ("cmd", "voice_cmd"):
+            self.on_command(val, source="voice" if kind == "voice_cmd" else "phone")
         elif kind == "event" and val == "idle_check":
             if self.state["light"] > 0 and self.state["mode"] != "sleep" and not self.dial.active:
                 self.turn(event="idle_check")
@@ -200,15 +206,16 @@ class Hub:
         echo(f"▶ 동작 {g} ({conf:.2f})")
         self.turn(gesture=g, conf=round(conf, 2), t_in=ev.get("t"))
 
-    def on_command(self, text):
-        self.log("command", text=text)
-        echo(f"▶ 폰 명령: {text}")
+    def on_command(self, text, *, source="phone"):
+        self.log("command", text=text, source=source)
+        label = "음성" if source == "voice" else "폰"
+        echo(f"▶ {label} 명령: {text}")
         if self.dial_open:                                        # P4: 다이얼을 먼저 끝내고(보고 없이) 명령 처리
             self.dial.end("command")                              # IMU 스레드가 이미 끝냈어도(종료 이벤트가 큐에 대기) 여기서 마무리
             self.finish_dial(report=False, reason="command")      # → 큐의 dial_end는 나중에 무시됨
         self.last_action = self.clock()
         had_pending = self.state["pending"]
-        self.turn(command=text)
+        self.turn(command=text, voice_input=source == "voice")
         if had_pending:                                           # P5: 다음 명령 1개를 받으면 지움
             self.state["pending"] = None
 
@@ -270,7 +277,7 @@ class Hub:
             return None
         return max(1, -int(-(self.timer_end - self.clock()) // 60))
 
-    def turn(self, gesture=None, conf=None, event=None, command="", t_in=None):
+    def turn(self, gesture=None, conf=None, event=None, command="", t_in=None, *, voice_input=False):
         ctx = self.context(gesture, conf, event)
         self.live = dict(ctx)
         echo(f"   context: {'어두움' if ctx['brightness'] == 'dark' else '밝음'}·{'밤' if ctx['time_of_day'] == 'night' else '낮'}, "
@@ -281,8 +288,26 @@ class Hub:
             self.rec.paused = True                                  # P2 뒷부분: LLM·ACK 끝날 때까지
         t0 = time.time()
         self.applied = {}
+        voice_rejected = False
         try:
-            out = self.run_turn(ctx, command, self.execute, **self.turn_kw)
+            execute = self.execute
+            if voice_input:
+                intent = VOICE_LIGHT_INTENTS.get(command)
+                expected_calls, _ = rules.decide(ctx, intent) if intent else ([], None)
+                allowed_call = expected_calls[0] if expected_calls else None
+
+                def execute_voice(name, args):
+                    nonlocal allowed_call, voice_rejected
+                    if validate(name, args) or (name, args) != allowed_call:
+                        voice_rejected = True
+                        self.log("voice_tool_rejected", command=command, name=name, args=args,
+                                 allowed_call=allowed_call)
+                        return "voice_command_mismatch"
+                    allowed_call = None
+                    return self.execute(name, args)
+
+                execute = execute_voice
+            out = self.run_turn(ctx, command, execute, **self.turn_kw)
         except Exception as e:                                      # LLM 서버가 죽어도 루프는 계속
             self.log("error", where="run_turn", error=traceback.format_exc())
             out = {"say": f"(판단 실패: {type(e).__name__})", "calls": [], "state": ctx, "ms": None, "failed": True}
@@ -305,7 +330,7 @@ class Hub:
         voice = self.speak("fail" if failed else "dial_end" if event == "dial_end" else voice_key(calls, out["say"]))
         if self.rec is not None:
             self.rec.paused = self.dial_open                        # 다이얼 중엔 계속 멈춤 → finish_dial에서 풂
-        say = out["say"]
+        say = "확인한 조명 명령과 다른 동작을 막았어요." if voice_rejected else out["say"]
         self.mqtt.publish(self.topics["log"], say)                  # 7장 cube/log: 판단 이유·보고
         loop_ms = round((time.time() - (t_in or t0)) * 1000)
         echo(f"   말: {say}   (LLM {out.get('ms', '?')}ms · 전체 {loop_ms}ms)")
@@ -466,7 +491,33 @@ def reset_and_check(hub, llm_real, fallback=()):
 
 
 # ---------------- 키보드·대본 입력 ----------------
-def console(hub, lines, fake_serial, fake_light, script):
+def console_voice(hub, path, lines, transcribe_wav):
+    if transcribe_wav is None:
+        echo("   음성 입력: --whisper-cli와 --whisper-model을 지정하세요.")
+        return
+    if not path:
+        echo("   사용법: voice WAV경로")
+        return
+    try:
+        transcript = transcribe_wav(path)
+    except TranscriptionError as error:
+        echo(f"   음성 입력 실패: {error}")
+        return
+    echo(f"   Whisper 전사: {transcript!r}" if transcript else "   Whisper 전사: 비어 있음")
+    command = light_command(transcript)
+    if command is None:
+        echo("   음성 입력 무시: 허용된 조명 명령이 아닙니다.")
+        return
+    echo(f"   '{command}' 실행? yes 입력 후 Enter (그 외 취소)")
+    if next(lines, "").strip().lower() == "yes":
+        hub.put(PRIO_CMD, ("voice_cmd", command))
+        hub.q.join()
+    else:
+        echo("   음성 입력 취소")
+
+
+def console(hub, lines, fake_serial, fake_light, script, transcribe_wav=None):
+    lines = iter(lines)
     for line in lines:
         line = line.strip()
         if not line or line.startswith("#"):
@@ -477,6 +528,9 @@ def console(hub, lines, fake_serial, fake_light, script):
         try:
             if line.startswith(">"):
                 hub.on_phone(line[1:].strip())
+            elif w[0] == "voice":
+                parts = line.split(maxsplit=1)
+                console_voice(hub, parts[1] if len(parts) == 2 else "", lines, transcribe_wav)
             elif w[0] in GESTURES_ALL:
                 conf = float(w[1]) if len(w) > 1 else 0.95
                 hub.put(PRIO_GESTURE, ("gesture", {"gesture": w[0], "conf": conf, "t": time.time()}))
@@ -534,7 +588,15 @@ def main():
     ap.add_argument("--mqtt", choices=["module", "fake"])
     ap.add_argument("--script", help="키보드 입력 대신 파일의 줄을 차례로 넣고 끝냄")
     ap.add_argument("--check", action="store_true", help="초기화·점검만 하고 끝")
+    ap.add_argument("--whisper-cli", type=Path, help="whisper.cpp 실행 파일 경로")
+    ap.add_argument("--whisper-model", type=Path, help="한국어를 지원하는 다국어 Whisper 모델 경로")
     a = ap.parse_args()
+    if bool(a.whisper_cli) != bool(a.whisper_model):
+        ap.error("--whisper-cli와 --whisper-model을 함께 지정하세요.")
+    transcribe_wav = None
+    if a.whisper_cli:
+        transcribe_wav = partial(transcribe, executable=a.whisper_cli.expanduser().resolve(),
+                                 model=a.whisper_model.expanduser().resolve())
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
     if a.fake:
         a.serial, a.gestures, a.llm, a.light, a.mqtt = (a.serial or "fake", a.gestures or "keys", a.llm or "rules",
@@ -605,13 +667,16 @@ def main():
         keys = rec is None
         if a.script:
             lines = Path(a.script).read_text(encoding="utf-8").splitlines()
-        elif keys or fake_serial or fake_light or isinstance(mqtt, fakes.FakeMQTT):
+        elif keys or fake_serial or fake_light or isinstance(mqtt, fakes.FakeMQTT) or transcribe_wav:
             echo("키보드 입력 받는 중 (도움말: python hub/main.py -h)")
             lines = sys.stdin
         else:
             lines = None
         if lines is not None:
-            threading.Thread(target=console, args=(hub, lines, fake_serial, fake_light, bool(a.script)), daemon=True).start()
+            threading.Thread(
+                target=console, args=(hub, lines, fake_serial, fake_light, bool(a.script), transcribe_wav),
+                daemon=True,
+            ).start()
         hub.run()
     except KeyboardInterrupt:
         if a.check:

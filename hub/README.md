@@ -56,6 +56,44 @@ python hub/main.py --serial fake --gestures keys --llm rules --light fake
 
 폰은 같은 네트워크에서 브로커를 띄운 장치의 IP와 1883 포트로 접속한다. `cube/log`를 구독하고 `cube/cmd`에 일반 텍스트 `불 꺼줘`를 Retain 없이 보낸다. 메인 루프에 `폰 명령: 불 꺼줘`가 출력되고 폰 앱에 보고 문장이 오면 양방향 연결이 된 것이다. 토픽을 바꾸려면 `mqtt_topics`를 수정한다.
 
+## 녹음 파일로 조명 제어
+
+다국어 Whisper 모델과 `whisper-cli`를 준비한다. 아래 경로는 저장소 루트 기준이다.
+맥에서는 `--fake`로 시작해 Whisper 전사부터 테스트 조명 상태까지 확인한다.
+
+```bash
+python hub/main.py --fake \
+  --whisper-cli build/whisper/whisper-cli \
+  --whisper-model build/whisper/ggml-tiny.bin
+```
+
+테스트에 쓸 녹음을 16kHz·모노·16비트 PCM WAV로 변환한다. 아래는 켜기 녹음 변환 예다.
+끄기와 탭 녹음도 같은 방식으로 각각 `light_off.wav`와 `tab.wav`로 준비한다.
+
+```bash
+mkdir -p wav/pcm16
+ffmpeg -i "<켜기 녹음 WAV 경로>" -ar 16000 -ac 1 -c:a pcm_s16le wav/pcm16/light_on.wav
+```
+
+허브 콘솔에서 다음 순서로 입력한다. 허브가 전사문과 실행할 명령을 보여 준 뒤 `yes`를 입력해야 실행한다.
+
+```text
+voice wav/pcm16/light_on.wav
+yes
+state
+voice wav/pcm16/light_off.wav
+yes
+state
+voice wav/pcm16/tab.wav
+state
+```
+
+전사문의 공백·문장부호를 정리한 결과가 켜기 또는 끄기 허용 문구와 일치할 때만 확인을 받는다.
+현재 녹음의 전사 결과인 “불을 켜줘”와 “불 꺼져”도 각각 켜기와 끄기로 표시한다.
+허용 문구 밖의 전사나 파일 오류는 명령 큐에 넣지 않는다.
+승인한 음성 명령은 현재 조명 상태와 모드에 맞는 `set_light` 호출을 한 번까지 허용한다.
+다른 호출을 시도하면 장치로 보내기 전에 차단하고 `voice_tool_rejected`로 기록한다.
+
 ## 4.4-A 규칙이 어디 있나
 
 | 규칙 | 구현 |
