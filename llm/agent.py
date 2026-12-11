@@ -34,7 +34,7 @@ from functools import lru_cache
 
 import requests
 
-from cube_tools import SYSTEM_PROMPT, tool_result, user_content, validate
+from cube_tools import SYSTEM_PROMPT, TOOLS, tool_result, user_content, validate
 from eval_fc import ask, norm, parse, renderer
 from make_data import FAIL
 from rules import FAIL_SAY, decide, report
@@ -63,7 +63,7 @@ def _render(url):
     return renderer(d["chat_template"])
 
 
-def run_turn(ctx, command, execute, url=URL, timer_default_sec=1500, guard=None):
+def run_turn(ctx, command, execute, url=URL, timer_default_sec=1500, guard=None, *, seconds_timer_only=False):
     t0 = time.perf_counter()
     render = _render(url)
     state = dict(ctx)
@@ -73,13 +73,20 @@ def run_turn(ctx, command, execute, url=URL, timer_default_sec=1500, guard=None)
             plan = decide(state, None)
         except ValueError:                           # 표에 없는 입력이면 모델 출력을 그대로 쓴다
             plan = None
-    msgs = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_content(state, command)}]
+    prompt = SYSTEM_PROMPT
+    tools = TOOLS
+    if seconds_timer_only:
+        tools = [tool for tool in TOOLS if tool["function"]["name"] == "start_timer"]
+        prompt += (' 타이머 시간을 초 단위로 요청하면 기존 타이머 여부와 관계없이 '
+                   'start_timer를 한 번 호출하고 초 숫자를 seconds 인자에 넣어라. '
+                   '예: "타이머 5초로 맞춰줘" → start_timer({"seconds": 5}).')
+    msgs = [{"role": "system", "content": prompt}, {"role": "user", "content": user_content(state, command)}]
     calls, steps = [], []
     while True:
         step = {}
         steps.append(step)
         try:
-            text, tm = ask(url, render(msgs))
+            text, tm = ask(url, render(msgs, tools=tools))
         except (requests.RequestException, ValueError) as e:
             step["error"] = f"LLM 요청 실패: {e}"
             say = _fallback(calls)
@@ -118,6 +125,10 @@ def run_turn(ctx, command, execute, url=URL, timer_default_sec=1500, guard=None)
                                  timer_default_sec=timer_default_sec)
         step.update(call=[name, args], reason=reason, result=res)
         calls.append((name, args, res))
+        if name == "start_timer" and "seconds" in args:
+            # 몇 초짜리 타이머는 추가 추론 없이 보고하고 루프에 복귀해야 제때 울린다.
+            say = report(ctx, None, [(name, args)], [res])
+            break
         msgs += [{"role": "assistant", "content": "",
                   "tool_calls": [{"type": "function", "function": {"name": name, "arguments": args}}]},
                  {"role": "tool", "name": name, "content": json.dumps(res, ensure_ascii=False)}]

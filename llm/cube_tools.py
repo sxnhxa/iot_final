@@ -41,7 +41,7 @@ SYSTEM_PROMPT_RULES = SYSTEM_PROMPT + """
  - dial: start_dial.
 4. 조명 명령: "켜줘"는 꺼져 있을 때만 set_light(위의 켤 때 밝기). "꺼줘"는 set_light(0). 숫자를 말하면 set_light(그 숫자). "밝게", "어둡게"처럼 방향만 말하면 change_light. 단 꺼져 있을 때 down, 100일 때 up은 부르지 않는다.
 5. 모드 명령(공부, 잠, 외출)은 set_mode. 자러 간다는 명령인데 타이머가 돌고 있으면 stop_timer를 먼저 부른 뒤 set_mode(sleep). 이미 sleep인데 타이머가 돌고 있으면 stop_timer만 부른다. 외출 명령은 타이머가 돌고 있어도 set_mode(away) 하나만 부른다(타이머는 그 안에서 꺼진다).
-6. 타이머 명령: 시간을 말하면 start_timer(minutes). 이미 돌고 있으면 stop_timer를 먼저 부른 뒤 start_timer(minutes). 시간 없이 켜 달라고 하면 인자 없이 start_timer, 단 이미 돌고 있으면 부르지 않고 남은 시간을 알려 준다. 멈추라고 하면 stop_timer, 단 타이머가 없으면 부르지 않고 꺼져 있다고 알려 준다.
+6. 타이머 명령: 초 단위 요청은 start_timer(seconds) 한 번으로 기존 타이머를 교체한다. 분 단위 요청은 start_timer(minutes)이며 이미 돌고 있으면 stop_timer를 먼저 부른다. 시간 없이 켜 달라고 하면 인자 없이 start_timer, 단 이미 돌고 있으면 부르지 않고 남은 시간을 알려 준다. 멈추라고 하면 stop_timer, 단 타이머가 없으면 부르지 않고 꺼져 있다고 알려 준다.
 7. 동작의 뜻을 바꿔 달라고 하면 remap_gesture. 이미 그 뜻이면 부르지 않고 "이미 그렇게 돼 있어요"라고 한다. 바꾼 결과 다른 동작과 같은 뜻이 되면 보고할 때 "이제 ○○와 △△가 같은 일을 해요"라고 알려 준다.
 8. context.event가 idle_check면 notify_phone("불 켜져 있어요, 끌까요?"). dial_end면 부르지 않고 "밝기를 (context.light 값)으로 맞췄어요"라고 한다.
 9. context.pending이 light_off일 때 긍정 대답이면 set_light(0), 부정 대답이면 부르지 않고 "그대로 둘게요". 다른 명령이면 그 명령을 처리한다.
@@ -65,9 +65,10 @@ TOOLS = [
     _fn("set_mode", "방 모드를 바꾼다. study는 조명 80과 블라인드 열기, sleep은 조명 10과 블라인드 닫기, "
         "away는 조명 끄기와 블라인드 닫기와 타이머 정지.",
         {"mode": {"type": "string", "enum": ["study", "sleep", "away"]}}, ["mode"]),
-    _fn("start_timer", "집중 타이머를 시작한다. 사용자가 시간을 말했을 때만 minutes를 넣는다. "
-        "minutes가 없으면 기본 시간으로 시작한다.",
-        {"minutes": {"type": "integer", "minimum": 1, "maximum": 120, "description": "분 단위 1~120"}}),
+    _fn("start_timer", "집중 타이머를 시작한다. 요청한 단위에 따라 minutes 또는 seconds 하나를 쓴다. "
+        "seconds는 실행 중인 타이머도 바로 교체한다. 인자가 없으면 기본 시간으로 시작한다.",
+        {"minutes": {"type": "integer", "minimum": 1, "maximum": 120, "description": "분 단위 1~120"},
+         "seconds": {"type": "integer", "minimum": 1, "maximum": 59, "description": "초 단위 1~59"}}),
     _fn("stop_timer", "돌고 있는 타이머를 멈춘다."),
     _fn("start_dial", "큐브를 돌려서 밝기를 맞추는 다이얼 모드를 시작한다."),
     _fn("notify_phone", "폰으로 알림 메시지를 보낸다.",
@@ -92,6 +93,8 @@ def validate(name, args):
     props, required = spec["parameters"]["properties"], spec["parameters"]["required"]
     if not isinstance(args, dict) or set(args) - set(props) or set(required) - set(args):
         return "bad_arguments"
+    if name == "start_timer" and args.keys() == {"minutes", "seconds"}:
+        return "bad_arguments"
     for k, v in args.items():
         p = props[k]
         if p["type"] == "integer":
@@ -103,6 +106,14 @@ def validate(name, args):
         elif not isinstance(v, str) or not v:
             return f"bad_value:{k}"
     return None
+
+
+def timer_duration_seconds(args, default_seconds):
+    if "seconds" in args:
+        return args["seconds"]
+    if "minutes" in args:
+        return args["minutes"] * 60
+    return default_seconds
 
 
 def tool_result(name, args, state, error=None, timer_default_sec=1500):
@@ -135,7 +146,7 @@ def tool_result(name, args, state, error=None, timer_default_sec=1500):
             s["timer_left_min"] = None
             applied["timer"] = "off"
     elif name == "start_timer":
-        sec = args["minutes"] * 60 if "minutes" in args else timer_default_sec
+        sec = timer_duration_seconds(args, timer_default_sec)
         s["timer_left_min"] = max(1, -(-sec // 60))       # 남은 분은 올림, 최소 1
         applied = {"timer_sec": sec}
     elif name == "stop_timer":

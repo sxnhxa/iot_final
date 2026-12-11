@@ -1,5 +1,6 @@
 """Transcribe a prepared WAV file with the local whisper.cpp CLI."""
 
+import re
 import subprocess
 import tempfile
 import unicodedata
@@ -27,6 +28,24 @@ def light_command(text):
         if not char.isspace() and not unicodedata.category(char).startswith("P")
     )
     return LIGHT_COMMANDS.get(key)
+
+
+def timer_seconds_command(text):
+    """Recognize a standalone request to set a timer in seconds."""
+    match = re.fullmatch(
+        r"(?:타이머(?:를)?\s*)?([1-9]|[1-5][0-9]|삼|세)\s*초\s*(?:로\s*)?"
+        r"(?:맞춰|맞추어|설정해|바꿔)\s*줘[.!?…]*",
+        unicodedata.normalize("NFC", text).strip(),
+    )
+    if match:
+        return 3 if match[1] in ("삼", "세") else int(match[1])
+
+
+def voice_command(text):
+    seconds = timer_seconds_command(text)
+    if seconds is not None:
+        return f"타이머 {seconds}초로 맞춰줘"
+    return light_command(text)
 
 
 def transcribe(path, *, executable, model, timeout=15):

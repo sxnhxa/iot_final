@@ -55,7 +55,7 @@ def _env():
 def renderer(template):
     """messages(호출 인자는 dict, 학습 데이터 모양) → 프롬프트 글자. BOS는 서버가 붙이므로 빈 문자열."""
     tpl = _env().from_string(template)
-    return lambda messages: tpl.render(messages=messages, tools=TOOLS, add_generation_prompt=True,
+    return lambda messages, tools=TOOLS: tpl.render(messages=messages, tools=tools, add_generation_prompt=True,
                                        enable_thinking=False, bos_token="", eos_token="")
 
 

@@ -58,6 +58,8 @@ ROWS = [
     ("25분 집중 타이머 꺼짐", ctx(), ("timer_start", 25), [("start_timer", {"minutes": 25})], None),
     ("25분 집중 타이머 진행 중", ctx(timer_left_min=10), ("timer_start", 25),
      [("stop_timer", {}), ("start_timer", {"minutes": 25})], None),
+    ("3초 타이머로 교체", ctx(timer_left_min=10), ("timer_start_seconds", 3),
+     [("start_timer", {"seconds": 3})], "기존 타이머를 끄고 3초 타이머를 새로 시작했어요."),
     ("잘래 타이머 진행·study", ctx(mode="study", light=80, timer_left_min=10), ("mode", "sleep"),
      [("stop_timer", {}), ("set_mode", {"mode": "sleep"})], None),
     ("잘래 이미 sleep·타이머 진행", ctx(mode="sleep", light=10, timer_left_min=10), ("mode", "sleep"),
@@ -108,6 +110,11 @@ def test_tools():
     assert len(TOOLS) == 10
     assert validate("set_light", {"level": 101}) and validate("set_light", {}) and validate("nope", {})
     assert validate("start_timer", {}) is None and validate("start_timer", {"minutes": 25}) is None
+    assert validate("start_timer", {"seconds": 3}) is None
+    assert validate("start_timer", {"seconds": 0}) and validate("start_timer", {"seconds": 60})
+    assert validate("start_timer", {"seconds": 3, "minutes": 1})
+    res, _ = tool_result("start_timer", {"seconds": 3}, ctx(), timer_default_sec=600)
+    assert res == {"ok": True, "applied": {"timer_sec": 3}}
     res, s = tool_result("set_mode", {"mode": "away"}, ctx(timer_left_min=5, light=80))
     assert res == {"ok": True, "applied": {"mode": "away", "light": 0, "blind": "close", "timer": "off"}}
     assert s["timer_left_min"] is None

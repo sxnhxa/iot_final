@@ -45,9 +45,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "hub"), str(ROOT / "llm")]   # llm/rules.py가 cube_tools를 바로 import함
 
 from llm import rules  # noqa: E402
-from llm.cube_tools import CONTEXT_KEYS, DEFAULT_MAPPING, MODE_PRESET, tool_result, validate  # noqa: E402
+from llm.cube_tools import CONTEXT_KEYS, DEFAULT_MAPPING, MODE_PRESET, timer_duration_seconds, tool_result, validate  # noqa: E402
 from hub.dial import Dial  # noqa: E402
-from hub.stt import TranscriptionError, light_command, transcribe  # noqa: E402
+from hub.stt import TranscriptionError, timer_seconds_command, transcribe, voice_command  # noqa: E402
 
 PRIO_CMD, PRIO_EVENT, PRIO_GESTURE = 0, 1, 2          # P3: 겹치면 명령 먼저
 MODE_KO = {"study": "공부", "sleep": "수면", "away": "외출", "none": "없음"}
@@ -111,6 +111,7 @@ class Hub:
         self.dial_ok_level = 0                # 다이얼 중 마지막으로 쓰기에 성공한 밝기
         self.applied = {}                     # 이번 턴에 장치에 실제로 적용된 값 (부분 실패 때도 상태에 반영)
         params = inspect.signature(run_turn).parameters
+        self.supports_seconds_timer_only = "seconds_timer_only" in params
         self.turn_kw = {}                     # 선우 run_turn이 받는 것만 넘김
         if "timer_default_sec" in params:
             self.turn_kw["timer_default_sec"] = cfg["timer_default_sec"]
@@ -289,12 +290,15 @@ class Hub:
         t0 = time.time()
         self.applied = {}
         voice_rejected = False
+        voice_timer_seconds = timer_seconds_command(command) if voice_input else None
         try:
             execute = self.execute
             if voice_input:
                 intent = VOICE_LIGHT_INTENTS.get(command)
                 expected_calls, _ = rules.decide(ctx, intent) if intent else ([], None)
                 allowed_call = expected_calls[0] if expected_calls else None
+                if voice_timer_seconds is not None:
+                    allowed_call = ("start_timer", {"seconds": voice_timer_seconds})
 
                 def execute_voice(name, args):
                     nonlocal allowed_call, voice_rejected
@@ -307,7 +311,10 @@ class Hub:
                     return self.execute(name, args)
 
                 execute = execute_voice
-            out = self.run_turn(ctx, command, execute, **self.turn_kw)
+            turn_kw = dict(self.turn_kw)
+            if voice_timer_seconds is not None and self.supports_seconds_timer_only:
+                turn_kw["seconds_timer_only"] = True
+            out = self.run_turn(ctx, command, execute, **turn_kw)
         except Exception as e:                                      # LLM 서버가 죽어도 루프는 계속
             self.log("error", where="run_turn", error=traceback.format_exc())
             out = {"say": f"(판단 실패: {type(e).__name__})", "calls": [], "state": ctx, "ms": None, "failed": True}
@@ -330,7 +337,11 @@ class Hub:
         voice = self.speak("fail" if failed else "dial_end" if event == "dial_end" else voice_key(calls, out["say"]))
         if self.rec is not None:
             self.rec.paused = self.dial_open                        # 다이얼 중엔 계속 멈춤 → finish_dial에서 풂
-        say = "확인한 조명 명령과 다른 동작을 막았어요." if voice_rejected else out["say"]
+        say = out["say"]
+        if voice_rejected:
+            say = "확인한 음성 명령과 다른 동작을 막았어요."
+        elif voice_timer_seconds is not None and not all_ok:
+            say = "타이머를 설정하지 못했어요."
         self.mqtt.publish(self.topics["log"], say)                  # 7장 cube/log: 판단 이유·보고
         loop_ms = round((time.time() - (t_in or t0)) * 1000)
         echo(f"   말: {say}   (LLM {out.get('ms', '?')}ms · 전체 {loop_ms}ms)")
@@ -377,7 +388,7 @@ class Hub:
                         self.timer_end = None
                     self.mqtt.publish(self.topics["mode"], MODE_KO[m])
             elif name == "start_timer":                              # P7: 인자 없으면 설정값
-                sec = args["minutes"] * 60 if "minutes" in args else self.cfg["timer_default_sec"]
+                sec = timer_duration_seconds(args, self.cfg["timer_default_sec"])
                 self.timer_end = self.clock() + sec
             elif name == "stop_timer":
                 self.timer_end = None
@@ -504,9 +515,9 @@ def console_voice(hub, path, lines, transcribe_wav):
         echo(f"   음성 입력 실패: {error}")
         return
     echo(f"   Whisper 전사: {transcript!r}" if transcript else "   Whisper 전사: 비어 있음")
-    command = light_command(transcript)
+    command = voice_command(transcript)
     if command is None:
-        echo("   음성 입력 무시: 허용된 조명 명령이 아닙니다.")
+        echo("   음성 입력 무시: 지원하는 조명·타이머 명령이 아닙니다.")
         return
     echo(f"   '{command}' 실행? yes 입력 후 Enter (그 외 취소)")
     if next(lines, "").strip().lower() == "yes":

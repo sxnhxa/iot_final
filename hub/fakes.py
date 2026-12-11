@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 
+from hub.stt import timer_seconds_command
 from llm.cube_tools import tool_result, validate
 from llm import rules
 
@@ -106,6 +107,9 @@ def parse_command(text):
         return ("yes",)
     if t in NO:
         return ("no",)
+    seconds = timer_seconds_command(t)
+    if seconds is not None:
+        return ("timer_start_seconds", seconds)
     if "바꿔" in t:
         hit = next(((k, v) for k, v in G_WORDS if k in t), None)
         if hit:

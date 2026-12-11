@@ -111,6 +111,8 @@ def _command(ctx, intent):
         if ctx["blind"] == intent[1]:
             return [], "이미 열려 있어요." if intent[1] == "open" else "이미 닫혀 있어요."
         return [("set_blind", {"state": intent[1]})], None
+    if kind == "timer_start_seconds":
+        return [("start_timer", {"seconds": intent[1]})], None
     if kind == "timer_start":
         minutes = intent[1]
         if minutes is None:
@@ -168,7 +170,8 @@ def report(ctx, intent, calls, results):
         return "타이머를 껐어요."
     if name == "start_timer":
         dur = _duration(ap["timer_sec"])
-        return f"기존 타이머를 끄고 {dur} 타이머를 새로 시작했어요." if len(calls) == 2 else f"{dur} 타이머를 시작했어요."
+        replaced = len(calls) == 2 or ("seconds" in calls[-1][1] and ctx["timer_left_min"])
+        return f"기존 타이머를 끄고 {dur} 타이머를 새로 시작했어요." if replaced else f"{dur} 타이머를 시작했어요."
     if name == "set_light":
         v = ap["light"]
         if v == 0:
