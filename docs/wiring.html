@@ -16,9 +16,8 @@
  --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e6e9f2);--mut:light-dark(#4a5368,#9aa3b8);
  --pale:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf0,#283152);--panel:light-dark(#ffffff,#0f1427);
  --cob:#1240e0;--bb:light-dark(#f3f0e6,#1b2031);--blue:light-dark(#1d4ed8,#6b8cff);--red:light-dark(#d4202a,#ff5a5f);--board:light-dark(#0f7d86,#0d6b73);
- --c-servo:light-dark(#d9650a,#ff9a3d);--c-buz:light-dark(#7c3aed,#b18cff);--c-led:light-dark(#15803d,#4ade80);
- --c-spk:light-dark(#0e7490,#38bdf8);--c-sw:light-dark(#a16207,#facc15);--c-cds:light-dark(#be185d,#f472b6);
- --c-sda:light-dark(#1d4ed8,#7aa2ff);--c-scl:light-dark(#0f766e,#2dd4bf)}
+ --c-buz:light-dark(#7c3aed,#b18cff);--c-led:light-dark(#15803d,#4ade80);
+ --c-cds:light-dark(#be185d,#f472b6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
@@ -53,10 +52,8 @@ code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pale
 .bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}
 .bar .tr{height:14px;background:var(--pale);border-radius:3px;position:relative}
 .bar .fl{height:100%;border-radius:3px;background:var(--cob)}
-.bar .fl.hot{background:var(--red)}
 .bar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .limit{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--red)}
-.warn{border:1.5px solid var(--red);padding:10px 14px;background:light-dark(#fff1f1,#2a1216);border-radius:8px;margin-top:16px;max-width:860px}
 ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:900px}
 ol.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
 ol.steps input{width:26px;height:26px;margin:2px 0 0 4px;accent-color:var(--cob)}
@@ -65,17 +62,16 @@ ol.steps label{cursor:pointer}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
 .note{font-size:13px;color:var(--mut)}
 /* SVG */
-.jw{fill:none;stroke-width:3.4;stroke-linecap:round}.jw.gd{stroke:light-dark(#222,#cfd3dc)}.k-spk2{stroke:#06b6d4}.k-spk3{stroke:#155e75}.bbl{font-size:10px;fill:#4b4a45}.bbt{font:600 12px 'Space Grotesk','Noto Sans KR',sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}.bbs{font-size:11px;fill:var(--mut)}
+.jw{fill:none;stroke-width:3.4;stroke-linecap:round}.jw.gd{stroke:light-dark(#222,#cfd3dc)}.bbl{font-size:10px;fill:#4b4a45}.bbt{font:600 12px 'Space Grotesk','Noto Sans KR',sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}.bbs{font-size:11px;fill:var(--mut)}
 .w{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 .thin{fill:none;stroke:currentColor;stroke-width:1.6}
 .v5{stroke:var(--red)}.gd{stroke:currentColor}
-.k-servo{stroke:var(--c-servo)}.k-buz{stroke:var(--c-buz)}.k-led{stroke:var(--c-led)}.k-spk{stroke:var(--c-spk)}
+.k-buz{stroke:var(--c-buz)}.k-led{stroke:var(--c-led)}
 .bbf{fill:var(--bb);stroke:currentColor;stroke-width:1.2}.k-blue{stroke:var(--blue)}
-.k-sw{stroke:var(--c-sw)}.k-cds{stroke:var(--c-cds)}.k-sda{stroke:var(--c-sda)}.k-scl{stroke:var(--c-scl)}
+.k-cds{stroke:var(--c-cds)}
 .dash{stroke-dasharray:7 6}
 .bx{fill:var(--panel);stroke:currentColor;stroke-width:1.5}
 .bxd{fill:var(--panel);stroke:currentColor;stroke-width:1.5;stroke-dasharray:6 5}
-.ext{fill:light-dark(#fff1f1,#2a1216);stroke:var(--red);stroke-width:1.5}
 .dot{fill:currentColor}.dot5{fill:var(--red)}
 .brd{fill:var(--board)}.hdr{fill:#1b2430}.pinh{fill:#c9ced6}
 .res{fill:var(--panel);stroke:currentColor;stroke-width:1.6}
@@ -95,15 +91,14 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 
 <header class="strip">
  <h1>제스처 큐브 리모컨 배선도</h1>
- <p>노트북 → 젯슨 → Arduino UNO → 브레드보드 순서로 이어요. 작은 부품은 전부 빵판에 꽂고, 큐브와 서보만 빵판 밖에 있어요. 방향성 문서 2.5와 펌웨어 <code>firmware/cube_arduino</code> 기준이에요. 2026-12-06</p>
+ <p>Nano 33 BLE 큐브와 Arduino UNO는 각각 젯슨에 USB로 연결해요. 조도 센서, LED 램프, 부저는 빵판을 통해 UNO에 연결해요.</p>
 </header>
 
 <section class="hero band" aria-label="장치 연결">
 <div class="wrap"><figure>
 <div class="scroll">
-<svg viewBox="0 0 1180 300" role="img" aria-label="노트북은 USB로 젯슨에, 젯슨은 USB로 Arduino UNO에, Arduino UNO는 점퍼선으로 브레드보드에 연결. 젯슨에는 폰(MQTT)과 USB 마이크가 붙고, Arduino D6에 LED 램프, 빵판 밖에는 큐브와 서보가 있음">
- <path class="w dash gd" d="M130 80C130 14 730 14 730 88" style="stroke-width:1.8"/>
- <text class="ts" x="430" y="16" text-anchor="middle">데이터 수집 때는 센서 보드 USB(자이로 판 UNO, Nano 판 Nano)를 노트북에 바로 꽂아요</text>
+<svg viewBox="0 0 1180 300" role="img" aria-label="노트북은 USB로 젯슨에, 젯슨은 USB로 Nano 33 BLE 큐브와 Arduino UNO에 각각 연결하고, Arduino UNO는 점퍼선으로 브레드보드에 연결. 젯슨에는 폰(MQTT)과 USB 마이크가 붙고, Arduino D6에 LED 램프가 연결됨. 빵판 밖에는 큐브와 LED 램프가 있음">
+ <text class="ts" x="430" y="16" text-anchor="middle">데이터 수집 때는 Nano 큐브의 USB를 노트북에 바로 꽂아요</text>
 
  <rect class="bx" x="60" y="84" width="140" height="88" rx="6"/>
  <path class="bx" d="M40 176H220L208 196H52Z"/>
@@ -118,30 +113,28 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
  <rect class="brd" x="630" y="92" width="200" height="104" rx="10"/>
  <rect x="618" y="122" width="22" height="32" rx="3" fill="#9aa3ad"/>
  <text class="tt tw" x="730" y="138" text-anchor="middle">Arduino UNO</text>
- <text class="ts tw2" x="730" y="162" text-anchor="middle">센서 읽기 · 서보·부저</text>
+ <text class="ts tw2" x="730" y="162" text-anchor="middle">조도 읽기 · 조명·부저 제어</text>
 
  <rect class="bbf" x="920" y="84" width="230" height="120" rx="6"/>
  <path class="w v5" d="M932 96H1138M932 192H1138" style="stroke-width:2"/>
  <path class="w k-blue" d="M932 104H1138M932 184H1138" style="stroke-width:2"/>
  <rect x="936" y="112" width="198" height="64" fill="url(#holes)"/>
  <text class="tt" x="1035" y="140" text-anchor="middle">브레드보드</text>
- <text class="ts" x="1035" y="162" text-anchor="middle">조도·스위치·램프·부저·스피커</text>
+ <text class="ts" x="1035" y="162" text-anchor="middle">조도 센서·램프·부저</text>
 
  <path class="w gd" d="M220 140H320M540 140H618M830 140H920"/>
  <text class="tl" x="270" y="130" text-anchor="middle">USB · SSH</text><text class="tl" x="270" y="158" text-anchor="middle">고정 IP</text>
  <text class="tl" x="579" y="130" text-anchor="middle">USB</text><text class="tl" x="579" y="158" text-anchor="middle">Serial+전원</text>
- <text class="tl" x="875" y="130" text-anchor="middle">점퍼선</text><text class="tl" x="875" y="158" text-anchor="middle">12가닥</text>
+ <text class="tl" x="875" y="130" text-anchor="middle">점퍼선</text><text class="tl" x="875" y="158" text-anchor="middle">5가닥</text>
 
- <path class="w dash k-spk" d="M430 196V246"/><path class="w gd" d="M520 196V246M730 196V246"/>
+ <path class="w dash k-blue" d="M430 196V246"/><path class="w gd" d="M330 196V246M520 196V246M730 196V246"/>
  <rect class="bxd" x="672" y="246" width="116" height="32" rx="16"/><text class="tl" x="730" y="266" text-anchor="middle">LED 램프 · D6</text>
+ <rect class="bx" x="275" y="246" width="110" height="32" rx="16"/><text class="tl" x="330" y="266" text-anchor="middle">큐브 · USB</text>
  <rect class="bxd" x="392" y="246" width="76" height="32" rx="16"/><text class="tl" x="430" y="266" text-anchor="middle">폰 · MQTT</text>
  <rect class="bx" x="474" y="246" width="92" height="32" rx="16"/><text class="tl" x="520" y="266" text-anchor="middle">USB 마이크</text>
- <path class="w gd" d="M980 204V246M1090 204V246"/>
- <rect class="bxd" x="930" y="246" width="100" height="32" rx="16"/><text class="tl" x="980" y="266" text-anchor="middle">큐브 · 1m 선</text>
- <rect class="ext" x="1036" y="246" width="108" height="32" rx="16"/><text class="tl" x="1090" y="266" text-anchor="middle">서보 · 외부 5V</text>
 </svg>
 </div>
-<figcaption>시연 때는 노트북 → 젯슨 → Arduino UNO → 브레드보드 순서로 이어요. 노트북은 젯슨 접속용이에요(USB 고정 IP는 선우 노트북). 점선은 무선이에요. 폰은 젯슨과 MQTT로 통신해요. 무드등은 BLE 제품 대신 LED 6개로 만든 램프를 Arduino D6에 선으로 물려요(3D 프린트 커버). 큐브·서보·램프가 빵판 밖에 있어요.</figcaption>
+<figcaption>큐브 안의 Nano 33 BLE는 USB 한 가닥으로 전원을 받고 IMU 데이터를 젯슨에 보내요. 노트북은 젯슨 접속용이고, 폰은 젯슨과 MQTT로 통신해요. LED 램프는 Arduino D6에서 제어해요.</figcaption>
 </figure></div>
 </section>
 
@@ -152,7 +145,7 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <section class="band" id="board"><div class="wrap">
 <h2>빵판 배치도 (실물 그대로)</h2>
 <figure><div class="scroll">
-<svg viewBox="0 0 1180 880" role="img" aria-label="브레드보드와 Arduino UNO 실물 배치 배선도. D2 스위치, D3 D5 스피커(D4는 비움), D6 LED 램프 트랜지스터, D8 부저 트랜지스터, D9 서보, A0 조도, A4 A5 큐브, 5V와 GND는 레일" style="display:block;width:100%;min-width:980px;height:auto">
+<svg viewBox="0 0 1040 880" role="img" aria-label="브레드보드와 Arduino UNO 실물 배치 배선도. D6 LED 램프 트랜지스터, D8 부저 트랜지스터, A0 조도, 5V와 GND는 레일" style="display:block;width:100%;min-width:980px;height:auto">
 <defs><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter></defs>
 <rect x="58" y="128" width="942" height="300" rx="8" fill="#ecebe6" stroke="#c9c7bf" filter="url(#sh)"/>
 <rect x="58" y="268" width="942" height="16" fill="#dcdad2"/>
@@ -186,8 +179,6 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <text x="954" y="184">55</text><text x="954" y="373">55</text>
 </g>
 <g fill="#7bd88f" opacity=".55">
-<rect x="116" y="286" width="12" height="76" rx="5"/>
-<rect x="148" y="286" width="12" height="76" rx="5"/>
 <rect x="340" y="286" width="12" height="76" rx="5"/>
 <rect x="388" y="286" width="12" height="76" rx="5"/>
 <rect x="452" y="286" width="12" height="76" rx="5"/>
@@ -196,25 +187,10 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <rect x="532" y="286" width="12" height="76" rx="5"/>
 <rect x="548" y="286" width="12" height="76" rx="5"/>
 <rect x="596" y="286" width="12" height="76" rx="5"/>
-<rect x="852" y="286" width="12" height="76" rx="5"/>
-<rect x="868" y="286" width="12" height="76" rx="5"/>
-<rect x="884" y="286" width="12" height="76" rx="5"/>
-<rect x="900" y="286" width="12" height="76" rx="5"/>
-<rect x="116" y="190" width="12" height="76" rx="5"/>
-<rect x="148" y="190" width="12" height="76" rx="5"/>
 <rect x="228" y="190" width="12" height="76" rx="5"/>
 <rect x="276" y="190" width="12" height="76" rx="5"/>
 <rect x="292" y="190" width="12" height="76" rx="5"/>
 <rect x="308" y="190" width="12" height="76" rx="5"/>
-<rect x="596" y="190" width="12" height="76" rx="5"/>
-<rect x="628" y="190" width="12" height="76" rx="5"/>
-<rect x="644" y="190" width="12" height="76" rx="5"/>
-<rect x="660" y="190" width="12" height="76" rx="5"/>
-<rect x="676" y="190" width="12" height="76" rx="5"/>
-<rect x="692" y="190" width="12" height="76" rx="5"/>
-<rect x="772" y="190" width="12" height="76" rx="5"/>
-<rect x="788" y="190" width="12" height="76" rx="5"/>
-<rect x="804" y="190" width="12" height="76" rx="5"/>
 </g>
 <g fill="#4b4a45">
 <rect x="87.5" y="193.5" width="5" height="5" rx="1"/>
@@ -966,8 +942,6 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <rect x="967.5" y="385.5" width="5" height="5" rx="1"/>
 <rect x="967.5" y="401.5" width="5" height="5" rx="1"/>
 </g>
-<rect x="115" y="254" width="46" height="44" rx="3" fill="#2b2b2b"/>
-<circle cx="138.0" cy="276.0" r="9" fill="#5a5a5a" stroke="#111"/>
 <path d="M234 228L298 228" stroke="#9aa0a8" stroke-width="1.6" stroke-linecap="round"/>
 <rect x="251.0" y="222" width="30" height="12" rx="5" fill="#e7c99a" stroke="#a88a5a"/>
 <rect x="256.0" y="222" width="3" height="12" fill="#6b3e1f"/>
@@ -1000,34 +974,6 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <path d="M518 284V270a20 9 0 0 1 40 0V284Z" fill="#222"/>
 <g font-size="8" style="color:#fff" text-anchor="middle"><text x="522" y="280">E</text><text x="538" y="280">B</text><text x="554" y="280">C</text></g>
 <circle cx="578" cy="356" r="38" fill="#1f1f1f" stroke="#000" opacity=".93"/><circle cx="578" cy="356" r="6" fill="#444"/><circle cx="554" cy="356" r="3" fill="#9aa0a8"/><circle cx="602" cy="356" r="3" fill="#9aa0a8"/><text x="554" y="344" font-size="12" font-weight="700" style="fill:#fff" text-anchor="middle">−</text><text x="602" y="344" font-size="12" font-weight="700" style="fill:#fff" text-anchor="middle">+</text>
-<path d="M602 244L666 244" stroke="#9aa0a8" stroke-width="1.6" stroke-linecap="round"/>
-<rect x="619.0" y="238" width="30" height="12" rx="5" fill="#e7c99a" stroke="#a88a5a"/>
-<rect x="624.0" y="238" width="3" height="12" fill="#6b3e1f"/>
-<rect x="630.0" y="238" width="3" height="12" fill="#111"/>
-<rect x="636.0" y="238" width="3" height="12" fill="#d4202a"/>
-<text class="bbl" x="634.0" y="235" text-anchor="middle">1kΩ</text>
-<circle cx="802" cy="260" r="31" fill="#1e3a8a" stroke="#0b1d4d" opacity=".95"/><path d="M818 233.45A31 31 0 0 1 818 286.55Z" fill="#cbd5e1" opacity=".85"/><text x="826" y="264" font-size="13" font-weight="700" style="fill:#0b1d4d" text-anchor="middle">−</text><text x="790" y="264" font-size="12" font-weight="700" style="fill:#fff" text-anchor="middle">+</text>
-<rect x="851" y="285" width="62" height="14" rx="2" fill="#1b1b1b"/>
-<rect x="618" y="22" width="96" height="72" rx="5" fill="#1d4f91" stroke="#0e2c55" filter="url(#sh)"/><circle cx="666.0" cy="48" r="17" fill="#222" stroke="#000"/><circle cx="666.0" cy="48" r="7" fill="#444"/>
-<text x="634" y="88" font-size="7" style="fill:#fff" text-anchor="middle">VCC</text>
-<path d="M634 94C634 140 634 150 634 196" stroke="#d4202a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text x="650" y="88" font-size="7" style="fill:#fff" text-anchor="middle">GND</text>
-<path d="M650 94C650 140 650 150 650 196" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text x="666" y="88" font-size="7" style="fill:#fff" text-anchor="middle">RX</text>
-<path d="M666 94C666 140 666 150 666 196" stroke="#0891b2" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text x="682" y="88" font-size="7" style="fill:#fff" text-anchor="middle">TX</text>
-<path d="M682 94C682 140 682 150 682 196" stroke="#06b6d4" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text x="698" y="88" font-size="7" style="fill:#fff" text-anchor="middle">BUSY</text>
-<path d="M698 94C698 140 698 150 698 196" stroke="#0e7490" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text class="bbt" x="610" y="44" text-anchor="end">스피커</text><text class="bbs" x="610" y="60" text-anchor="end">DFR1173</text>
-<rect x="760" y="18" width="68" height="40" rx="4" fill="#2563eb" stroke="#123a9c" filter="url(#sh)"/><circle cx="778" cy="38" r="9" fill="#f5f5f5"/><rect x="758" y="30" width="44" height="6" rx="3" fill="#f5f5f5"/>
-<path d="M778 58C778 120 778 140 778 196" stroke="#f08a00" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<path d="M794 58C794 120 794 140 794 196" stroke="#d4202a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<path d="M810 58C810 120 810 140 810 196" stroke="#6b3e1f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<text class="bbt" x="794" y="12" text-anchor="middle">서보 SG90</text>
-<rect x="852" y="22" width="112" height="46" rx="6" fill="#2b2b2b" stroke="#000" filter="url(#sh)"/><text x="908" y="42" font-size="12" font-weight="700" style="fill:#fff" text-anchor="middle">외부 5V 2A</text><text x="908" y="58" font-size="10" style="fill:#ddd" text-anchor="middle">서보 전용</text>
-<path d="M866 68C866 160 824 190 794 212" stroke="#d4202a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<path d="M892 68C892 110 874 120 874 164" stroke="#222" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 <g filter="url(#sh)"><rect x="228" y="10" width="84" height="58" rx="10" fill="#fff6d8" stroke="#c9b98a"/><rect x="224" y="66" width="92" height="20" rx="4" fill="#d9d6cc" stroke="#9a978d"/></g>
 <circle cx="240" cy="56" r="4" fill="#fffbe6" stroke="#c9a227"/>
 <circle cx="252" cy="56" r="4" fill="#fffbe6" stroke="#c9a227"/>
@@ -1039,16 +985,9 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <path d="M250 86C250 110 250 120 250 148" stroke="#d4202a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 <path d="M314 86C314 120 314 150 314 196" stroke="#7c3aed" stroke-width="3.2" fill="none" stroke-linecap="round"/>
 <text class="bbt" x="218" y="40" text-anchor="end">LED 램프 (D6)</text><text class="bbs" x="218" y="56" text-anchor="end">빨강 + · 보라 LED−</text>
-<g filter="url(#sh)"><path d="M1040 250l30 -22h90l-30 22Z" fill="#f2f2f2" stroke="#999"/><path d="M1130 250l30 -22v90l-30 22Z" fill="#dcdcdc" stroke="#999"/><rect x="1040" y="250" width="90" height="90" fill="#fafafa" stroke="#999"/></g><rect x="1062" y="278" width="46" height="34" rx="3" fill="#1d4f91"/><text x="1085" y="299" font-size="9" style="fill:#fff" text-anchor="middle">MPU6050</text><text class="bbt" x="1085" y="362" text-anchor="middle">큐브 (3D 프린트)</text><text class="bbs" x="1085" y="378" text-anchor="middle">1m 4가닥</text><text class="bbs" x="1085" y="394" text-anchor="middle">VCC·GND·SDA·SCL</text>
-<path d="M858 285C858 240 1000 280 1062 286" stroke="#d4202a" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".95"/>
-<path d="M874 285C874 240 1000 288 1062 292" stroke="#222" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".95"/>
-<path d="M890 285C890 240 1000 296 1062 298" stroke="#1d4ed8" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".95"/>
-<path d="M906 285C906 240 1000 304 1062 304" stroke="#0f766e" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".95"/>
-<text class="bbt" x="138.0" y="236" text-anchor="middle">스위치</text>
 <text class="bbt" x="326" y="264" text-anchor="start">램프 NPN</text>
 <text class="bbt" x="378" y="236" text-anchor="middle">조도 CdS</text>
 <text class="bbt" x="538" y="236" text-anchor="middle">부저 + NPN</text>
-<text class="bbt" x="838" y="240" text-anchor="start">470µF</text><text class="bbs" x="838" y="254" text-anchor="start">띠 쪽 = −</text>
 <g filter="url(#sh)"><path d="M360 528q0 -8 8 -8H751.5999999999999l14 14V800.04l6 6V832.04q0 8 -8 8H368q-8 0 -8 -8Z" fill="#0f7d86" stroke="#0a5a61"/></g>
 <rect x="338" y="558" width="70" height="72" rx="3" fill="#c0c4c9" stroke="#7d8288"/><rect x="338" y="716" width="56" height="54" rx="4" fill="#1b1b1b"/>
 <circle cx="394" cy="542" r="11" fill="#b02a2a" stroke="#6f1414"/>
@@ -1129,43 +1068,23 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 </g>
 <text x="680.64" y="592" font-size="10" style="fill:#fff" opacity=".8" text-anchor="middle">DIGITAL (PWM~)</text>
 <text x="606.0" y="770.04" font-size="10" style="fill:#fff" opacity=".8" text-anchor="middle">POWER</text><text x="702.0" y="770.04" font-size="10" style="fill:#fff" opacity=".8" text-anchor="middle">ANALOG IN</text>
-<path class="jw gd" d="M154 196Q160.0 180.0 154 164"/>
 <path class="jw gd" d="M282 196Q288.0 180.0 282 164"/>
 <path class="jw v5" d="M346 388Q352.0 372.0 346 356"/>
 <path class="jw gd" d="M458 356Q456.0 380.0 442 404"/>
 <path class="jw gd" d="M522 356Q528.0 380.0 522 404"/>
 <path class="jw v5" d="M602 308Q624.0 350.0 634 388"/>
-<path class="jw v5" d="M858 356Q864.0 372.0 858 388"/>
-<path class="jw gd" d="M874 356Q880.0 380.0 874 404"/>
-<path class="jw v5" d="M634 212Q640.0 180.0 634 148"/>
-<path class="jw gd" d="M650 212Q664.0 188.0 666 164"/>
-<path class="jw gd" d="M810 212Q816.0 188.0 810 164"/>
 <path class="jw v5" d="M90 148Q96.0 268.0 90 388"/>
 <path class="jw gd" d="M106 164Q112.0 284.0 106 404"/>
-<path class="jw k-sw" d="M711.12 535.6C711.12 465.6 122 426 122 356"/>
-<path class="jw k-spk" d="M695.88 535.6C695.88 465.6 698 330 698 260"/>
-<path class="jw k-spk3" d="M665.4000000000001 535.6C665.4000000000001 465.6 652 320 602 260"/>
 <path class="jw k-led" d="M650.16 535.6C650.16 465.6 234 330 234 260"/>
 <path class="jw k-buz" d="M610.56 535.6C610.56 465.6 474 426 474 356"/>
-<path class="jw k-servo" d="M595.3199999999999 535.6C595.3199999999999 465.6 742 300 778 212"/>
 <path class="jw v5" d="M588.36 824.44C588.36 734.44 730 478 730 388"/>
 <path class="jw gd" d="M603.5999999999999 824.44C603.5999999999999 734.44 634 494 634 404"/>
 <path class="jw k-cds" d="M664.8 824.44C664.8 734.44 394 446 394 356"/>
-<path class="jw k-sda" d="M725.76 824.44C725.76 734.44 890 446 890 356"/>
-<path class="jw k-scl" d="M741.0 824.44C741.0 734.44 906 446 906 356"/>
-<rect x="118.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="694.5" y="256.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="598.5" y="256.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="230.5" y="256.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="470.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="774.5" y="208.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="726.5" y="384.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="630.5" y="400.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="390.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="886.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="902.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="150.5" y="192.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="150.5" y="160.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="278.5" y="192.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="278.5" y="160.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="342.5" y="384.5" width="7" height="7" rx="1.5" fill="#333"/>
@@ -1176,38 +1095,23 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <rect x="518.5" y="400.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="598.5" y="304.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="630.5" y="384.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="854.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="854.5" y="384.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="870.5" y="352.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="870.5" y="400.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="630.5" y="208.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="630.5" y="144.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="646.5" y="208.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="662.5" y="160.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="806.5" y="208.5" width="7" height="7" rx="1.5" fill="#333"/>
-<rect x="806.5" y="160.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="86.5" y="144.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="86.5" y="384.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="102.5" y="160.5" width="7" height="7" rx="1.5" fill="#333"/>
 <rect x="102.5" y="400.5" width="7" height="7" rx="1.5" fill="#333"/>
 </svg></div>
-<figcaption>빵판 구멍 위치 그대로예요. 초록 칸은 안에서 서로 이어진 5칸 줄이에요. 위·아래 레일은 왼쪽 끝 빨강·검정 선으로 이어서 둘 다 Arduino 5V·GND예요. 서보 +만 외부 5V(45번 줄)에서 받고, 외부 5V의 −는 GND 레일에 꽂아 공통 GND로 만들어요. 열 번호는 빵판마다 조금 달라도 돼요. 같은 줄에 같이 꽂히는 것만 맞추면 돼요. 부저(지름 12mm)와 470µF(지름 10mm)는 위에서 본 몸통 크기로 그렸어요. 몸통에 덮인 구멍엔 아무것도 못 꽂고, 점퍼선 머리(2.54mm)도 몸통에 닿지 않게 선 자리를 잡았어요.</figcaption>
+<figcaption>빵판 구멍 위치 그대로예요. 초록 칸은 안에서 서로 이어진 5칸 줄이에요. 위·아래 레일은 왼쪽 끝 빨강·검정 선으로 이어서 둘 다 Arduino 5V·GND예요. 열 번호는 빵판마다 조금 달라도 돼요. 같은 줄에 같이 꽂히는 것만 맞추면 돼요. 부저(지름 12mm)는 위에서 본 몸통 크기로 그렸어요. 몸통에 덮인 구멍엔 아무것도 못 꽂고, 점퍼선 머리(2.54mm)도 몸통에 닿지 않게 선 자리를 잡았어요.</figcaption>
 </figure>
 <h3 style="margin-top:22px">어디에 꽂나</h3>
 <table class="stack">
 <thead><tr><th>부품</th><th>부품 다리</th><th>Arduino에서 오는 선</th><th>레일로 가는 짧은 선</th></tr></thead>
 <tbody>
 <tr><td>레일 잇기</td><td></td><td>5V → 아래 + 레일 41열, GND → 아래 − 레일 35열</td><td>1열: 위 + ↔ 아래 +, 2열: 위 − ↔ 아래 −</td></tr>
-<tr><td><span class="sw" style="background:var(--c-sw)"></span>스위치</td><td>e3 · e5 · f3 · f5 (가운데 홈을 걸침)</td><td>D2 → j3</td><td>a5 → 위 − (D2는 아래 j3, GND는 위 a5로 대각선이라 스위치를 어느 방향으로 꽂아도 돼요)</td></tr>
 <tr><td><span class="sw" style="background:var(--c-led)"></span>LED 램프 + NPN + 1kΩ</td><td>저항 c10–c14, NPN 평평한 면 앞으로(j줄 쪽) E e13 · B e14 · C e15 (몸통은 가운데 홈 쪽), 램프 + 선 → 위 + 레일(11열), 램프 LED− 선 → a15</td><td>D6 → e10</td><td>a13 → 위 −</td></tr>
 <tr><td><span class="sw" style="background:var(--c-cds)"></span>조도 CdS + 10kΩ</td><td>CdS g17–g20, 저항 h20–h24</td><td>A0 → j20</td><td>아래 + → j17, j24 → 아래 −(23열)</td></tr>
 <tr><td><span class="sw" style="background:var(--c-buz)"></span>부저 + NPN + 1kΩ</td><td>저항 i25–i29, NPN 평평한 면 앞으로(j줄 쪽) E f28 · B f29 · C f30, 부저 − j30 · + j33 (12mm 부저 다리 간격 7.6mm = 3칸)</td><td>D8 → j25</td><td>j28 → 아래 −, g33 → 아래 + (35열)</td></tr>
-<tr><td><span class="sw" style="background:var(--c-spk)"></span>스피커 + 1kΩ</td><td>모듈 VCC·GND·RX·TX·BUSY → a35~a39 (실물 라벨을 보고 이 다섯 핀만), 저항 d33–d37</td><td>D5 → e33, D3 → e39 (D4는 안 꽂음 — 펌웨어가 모듈 TX를 안 읽음)</td><td>b35 → 위 +, b36 → 위 −(37열)</td></tr>
-<tr><td><span class="sw" style="background:var(--c-servo)"></span>서보 + 470µF</td><td>서보 주황·빨강·갈색 → a44·a45·a46, 외부 5V + → b45, 캐패시터 + e45 · − e46 (− 표시 띠 쪽이 e46)</td><td>D9 → b44</td><td>b46 → 위 −, 외부 5V − → 위 −</td></tr>
-<tr><td><span class="sw" style="background:var(--c-sda)"></span>큐브 MPU6050</td><td>1m 4가닥 VCC·GND·SDA·SCL → f49~f52</td><td>A4 → j51, A5 → j52</td><td>j49 → 아래 +, j50 → 아래 −</td></tr>
-<tr><td><span class="sw" style="background:var(--c-sda)"></span>큐브를 Nano 33 BLE로 바꾸면</td><td>큐브 4가닥(f49~f52)과 그 줄 점퍼(j49~j52)를 빼요. 큐브 꼬리는 USB + 스위치 2가닥. Nano 펌웨어는 <code>firmware/cube_nano33ble</code> (PR #18)</td><td><b>UNO D2 → j3 선을 빼고 Nano D2 → j3</b>. Nano가 버튼을 읽어 IMU와 같은 포트로 보내서 <code>collect.py --port Nano포트</code>가 코드 수정 없이 돼요. A4·A5는 비움</td><td>Nano GND → 아래 −(6열)</td></tr>
 </tbody></table>
-<p class="note">레일은 그림 위치 말고 빵판에 찍힌 색을 따라 꽂아요(빨간 줄 +, 파란 줄 −). 레일이 가운데서 끊긴 빵판이면 끊긴 곳을 점퍼로 이어요. 트랜지스터는 둘 다 평평한 면이 앞(j줄 쪽)을 보게, 가운데 다리가 B예요. 평평한 면 글씨가 S8050·PN2222A·2N3904면 그림 그대로, BC547·P2N2222A(C·B·E)면 평평한 면을 뒤로 돌려 꽂아요. "2N2222"만 적힌 플라스틱 것은 회사마다 순서가 달라서 아래 멀티미터 방법으로 확인해요. 외부 5V +는 b45에만 꽂아요(+ 레일에 꽂으면 UNO 5V와 붙어요). Nano 판은 USB 보드가 두 개라 <code>hub/config.json</code>에 <code>serial_port</code> = UNO, <code>imu_port</code> = Nano를 <code>/dev/serial/by-id/…</code> 이름으로 적어요. <code>auto</code>로 두면 Nano를 UNO로 잡을 수 있어요(<code>hub/README.md</code>).</p>
+<p class="note">레일은 그림 위치 말고 빵판에 찍힌 색을 따라 꽂아요(빨간 줄 +, 파란 줄 −). 레일이 가운데서 끊긴 빵판이면 끊긴 곳을 점퍼로 이어요. 트랜지스터는 둘 다 평평한 면이 앞(j줄 쪽)을 보게, 가운데 다리가 B예요. 평평한 면 글씨가 S8050·PN2222A·2N3904면 그림 그대로, BC547·P2N2222A(C·B·E)면 평평한 면을 뒤로 돌려 꽂아요. "2N2222"만 적힌 플라스틱 것은 회사마다 순서가 달라서 아래 멀티미터 방법으로 확인해요.</p>
 </div></section>
 
 <section class="band" id="pins"><div class="wrap">
@@ -1216,32 +1120,16 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <thead><tr><th>핀</th><th>부품</th><th>연결</th><th>메모</th></tr></thead>
 <tbody>
 <tr><td class="pin">A0</td><td><span class="sw" style="background:var(--c-cds)"></span>조도 CdS</td><td>5V ─ CdS ─ A0 ─ 10kΩ ─ GND</td><td>밝을수록 값이 커요. 무드등·LED 빛이 직접 안 닿게 떨어뜨려요</td></tr>
-<tr><td class="pin">A4 · A5</td><td><span class="sw" style="background:var(--c-sda)"></span>MPU6050 SDA · SCL</td><td>큐브까지 1m 4가닥 (VCC·GND·SDA·SCL)</td><td>I2C 100kHz, 주소 0x68 (AD0 비움). GY-521은 3.3V 레귤레이터·풀업 저항이 보드에 있어서 VCC를 5V에 바로 꽂아요</td></tr>
 <tr><td class="pin">D0 · D1</td><td>USB Serial</td><td>비워 둠</td><td>젯슨과 통신하는 핀. 무언가 꽂으면 업로드와 통신이 깨져요</td></tr>
-<tr><td class="pin">D2</td><td><span class="sw" style="background:var(--c-sw)"></span>스위치</td><td>D2 ─ 스위치 ─ GND</td><td>INPUT_PULLUP이라 저항 없이. 데이터 수집 때만 써요. Nano 판에서는 이 선을 빼고 Nano D2가 같은 j3에 와요</td></tr>
-<tr><td class="pin">D3</td><td><span class="sw" style="background:var(--c-spk)"></span>스피커 BUSY</td><td>모듈 BUSY → D3</td><td>재생 중이면 LOW → <code>P,1</code>. 마이크 소리 인식을 만들면 그동안 끄는 데 써요 (연동 예정)</td></tr>
-<tr><td class="pin">D4</td><td><span class="sw" style="background:var(--c-spk)"></span>스피커 TX</td><td>안 꽂음</td><td>SoftwareSerial RX 자리지만 펌웨어가 안 읽어서(수신 인터럽트가 IMU 타이밍을 흔들지 않게) 선을 꽂지 않아요. 나중에 읽으려면 모듈 TX ─ 1kΩ ─ D4 (DFRobot: 5V 보드면 TX·RX 둘 다 직렬 저항)</td></tr>
-<tr><td class="pin">D5</td><td><span class="sw" style="background:var(--c-spk)"></span>스피커 RX</td><td>D5 ─ 1kΩ ─ 모듈 RX</td><td>SoftwareSerial TX. 모듈 설명서에 5V 보드면 저항을 달라고 되어 있어요</td></tr>
 <tr><td class="pin">D6</td><td><span class="sw" style="background:var(--c-led)"></span>LED 램프 (무드등)</td><td>D6 ─ 1kΩ ─ NPN 베이스. 5V ─ 150Ω ─ LED × 6줄 병렬 ─ NPN 컬렉터, 이미터 ─ GND</td><td>PWM 핀(<code>C,LED,0~100</code>). LED 6개 약 75mA라 핀에 바로 못 물려서 트랜지스터로 켜요. 밝기만 바꿔요</td></tr>
 <tr><td class="pin">D8</td><td><span class="sw" style="background:var(--c-buz)"></span>부저</td><td>D8 ─ 1kΩ ─ 트랜지스터 베이스</td><td>부저 +는 5V, −는 트랜지스터 컬렉터. 핀 하나로 약 30mA를 직접 끌지 않게</td></tr>
-<tr><td class="pin">D9</td><td><span class="sw" style="background:var(--c-servo)"></span>서보</td><td>주황선 → D9</td><td>빨강은 외부 5V, 갈색은 GND. Servo 라이브러리 때문에 D10은 PWM이 안 돼요</td></tr>
-<tr class="free"><td class="pin">비어 있음</td><td>D7, D10, D11, D12, D13, A1~A3</td><td></td><td>D10은 PWM 대신 디지털 입출력으로만</td></tr>
+<tr class="free"><td class="pin">비어 있음</td><td>D2~D5, D7, D9~D13, A1~A5</td><td>배선하지 않음</td><td>D3~D5·D9는 기존 펌웨어에서 예약되어 있고, D10은 디지털 입출력만 가능</td></tr>
 </tbody></table>
-<p class="note">스피커 BUSY는 전에 말한 D7 대신 <b>D3</b>으로 정했어요. 스피커 선 세 개가 D3~D5에 붙어서 배선이 안 꼬여요. 펌웨어 v2에 <code>C,VOICE</code>·<code>C,VOL</code>·<code>P</code> 줄이 들어갔어요(방향성 문서 2.6·2.8). 모듈 TX/RX 방향은 실물 라벨과 DFRobot 예제(<code>SoftwareSerial(4, 5)</code>)로 한 번 더 확인해요.</p>
 </div></section>
 
 <section class="band" id="parts" style="background:var(--pale)"><div class="wrap">
 <h2>부품별 회로</h2>
 <div class="grid">
-
-<div class="card"><h3>스위치 · D2</h3>
-<svg viewBox="0 0 320 100" role="img" aria-label="D2에서 스위치를 거쳐 GND로">
- <rect class="tag" x="10" y="38" width="44" height="26" rx="5"/><text class="tb" x="32" y="56" text-anchor="middle">D2</text>
- <path class="w k-sw" d="M54 51H130M190 51H250"/>
- <circle class="thin" cx="134" cy="51" r="4"/><circle class="thin" cx="186" cy="51" r="4"/><path class="w gd" d="M137 48L178 30"/>
- <path class="thin" d="M250 51V64M238 64H262M242 69H258M247 74H253"/><text class="ts" x="250" y="92" text-anchor="middle">GND</text>
-</svg>
-<p>저항 없이 바로 연결해요(<code>INPUT_PULLUP</code>). <b>큐브에 붙이지 말고</b> 빵판에 두거나 선을 빼서 다른 손으로 눌러요.</p></div>
 
 <div class="card"><h3>LED 램프 · D6 (트랜지스터)</h3>
 <svg viewBox="0 0 320 200" role="img" aria-label="5V에서 150옴과 LED 한 줄씩 6줄이 병렬로 내려와 NPN 컬렉터로 모이고, 이미터는 GND, 베이스는 1킬로옴을 거쳐 D6">
@@ -1263,7 +1151,7 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
  <text class="ts" x="121" y="160" text-anchor="middle">NPN 트랜지스터</text>
  <text class="ts" x="121" y="176" text-anchor="middle">2N2222 · S8050 · BC547</text>
 </svg>
-<p>LED마다 150Ω 하나씩 (흰 LED 약 3V → 한 줄 약 13mA, 6줄 약 75mA). UNO 핀 권장 20mA를 넘어서 D6은 1kΩ으로 베이스만 켜고(약 4mA), LED 전류는 5V → 트랜지스터 → GND로 흘러요. 저항·LED는 램프 안에 납땜하고 선 두 가닥(+, LED−)만 빵판으로 와요. 펌웨어는 그대로 <code>C,LED,0~100</code>.</p></div>
+<p>LED마다 150Ω 하나씩 (흰 LED 약 3V → 한 줄 약 13mA, 6줄 약 75mA). UNO 핀 권장 20mA를 넘어서 D6은 1kΩ으로 베이스만 켜고(약 4mA), LED 전류는 5V → 트랜지스터 → GND로 흘러요. 저항과 LED 6개는 <a href="lamp.html#mini-board">램프 안 170홀 미니 빵판</a>에 꽂고, +5V와 LED−를 메인 빵판에 연결해요. 펌웨어는 그대로 <code>C,LED,0~100</code>.</p></div>
 
 <div class="card"><h3>조도 CdS · A0</h3>
 <svg viewBox="0 0 320 130" role="img" aria-label="5V, CdS, 분기점 A0, 10킬로옴, GND 순서의 분압 회로">
@@ -1298,72 +1186,21 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 </svg>
 <p>능동 부저라 켜고 끄기만 해요. <b>트랜지스터 다리 순서(E·B·C)는 모델마다 달라요.</b> 키트 부품 번호로 확인해요. <b>D8에 부저를 바로 꽂지 않아요</b> — 부저가 약 30mA라 UNO 핀 권장 전류 20mA를 넘어요(40mA는 손상 한계). 트랜지스터가 없으면 부저는 빼 두고 나머지부터 시험해요.</p></div>
 
-<div class="card"><h3>서보 · D9 (외부 5V)</h3>
-<svg viewBox="0 0 320 180" role="img" aria-label="서보 신호는 D9, 빨강은 외부 5V 플러스, 갈색은 GND 레일, 플러스와 GND 사이에 470마이크로패럿 캐패시터">
- <rect class="tag" x="10" y="44" width="44" height="26" rx="5"/><text class="tb" x="32" y="62" text-anchor="middle">D9</text>
- <rect class="tag5" x="10" y="87" width="66" height="26" rx="5"/><text class="tb" x="43" y="105" text-anchor="middle" style="fill:var(--red)">외부 +</text>
- <rect class="tag" x="10" y="123" width="78" height="26" rx="5"/><text class="tb" x="49" y="141" text-anchor="middle">GND 레일</text>
- <path class="w k-servo" d="M54 57H240"/><path class="w v5" d="M76 100H240"/><path class="w gd" d="M88 136H240"/>
- <text class="tl" x="120" y="51">주황</text><text class="tl" x="120" y="94">빨강</text><text class="tl" x="120" y="130">갈색</text>
- <circle class="dot5" cx="180" cy="100" r="4"/><circle class="dot" cx="180" cy="136" r="4"/>
- <path class="thin" d="M180 100V113M168 113H192M168 121Q180 116 192 121M180 119V136"/>
- <text class="tl" x="196" y="122">470µF</text><text class="tl" x="160" y="111" style="fill:var(--red)">+</text>
- <rect class="bx" x="240" y="36" width="70" height="120" rx="6"/><text class="tt" x="275" y="100" text-anchor="middle">SG90</text>
-</svg>
-<p>외부 어댑터의 <b>−를 GND 레일에 꼭 이어요</b>(공통 GND). 안 이으면 서보가 신호를 못 읽어요. 캐패시터는 긴 다리(+)를 5V 쪽에, 서보 가까이에 꽂아요.</p></div>
-
-<div class="card"><h3>스피커 DFR1173 · D3~D5</h3>
-<svg viewBox="0 0 320 196" role="img" aria-label="스피커 모듈: VCC 5V, GND, RX는 D5에서 1킬로옴 거쳐, TX는 안 꽂음, BUSY는 D3으로">
- <rect class="bx" x="220" y="20" width="90" height="166" rx="6"/>
- <rect class="tag5" x="10" y="27" width="44" height="26" rx="5"/><text class="tb" x="32" y="45" text-anchor="middle" style="fill:var(--red)">5V</text>
- <rect class="tag" x="10" y="59" width="44" height="26" rx="5"/><text class="tb" x="32" y="77" text-anchor="middle">GND</text>
- <rect class="tag" x="10" y="91" width="44" height="26" rx="5"/><text class="tb" x="32" y="109" text-anchor="middle">D5</text>
- <rect class="tag" x="10" y="123" width="44" height="26" rx="5"/><text class="tb" x="32" y="141" text-anchor="middle">D4</text>
- <rect class="tag" x="10" y="155" width="44" height="26" rx="5"/><text class="tb" x="32" y="173" text-anchor="middle">D3</text>
- <path class="w v5" d="M54 40H220"/><path class="w gd" d="M54 72H220"/>
- <path class="w k-spk" d="M54 104H110M160 104H220M54 168H220"/><path class="w k-spk" d="M150 136H220" style="stroke-dasharray:4 5;opacity:.5"/><text class="ts" x="102" y="140" text-anchor="middle">안 꽂음</text>
- <rect class="res" x="110" y="97" width="50" height="14" rx="2"/><text class="ts" x="135" y="92" text-anchor="middle">1kΩ</text>
- <path d="M70 168l10-5v10z" class="dot" style="fill:var(--c-spk)"/>
- <g class="tl"><text x="228" y="44">VCC</text><text x="228" y="76">GND</text><text x="228" y="108">RX</text><text x="228" y="140">TX</text><text x="228" y="172">BUSY</text></g>
-</svg>
-<p>D5→RX는 Arduino가 명령을 보내는 선이에요(1kΩ 직렬). BUSY는 모듈에서 Arduino로 들어와요(화살표). 모듈 TX는 펌웨어가 안 읽어서 꽂지 않아요 — 나중에 읽으려면 1kΩ을 거쳐 D4로(DFRobot은 5V 보드면 TX·RX 둘 다 직렬 저항을 달라고 해요). 상태는 BUSY 핀으로 읽어 <code>P,1</code>/<code>P,0</code>으로 알리고, SoftwareSerial은 재생 명령을 loop 한 바퀴에 1바이트씩만 보내요. 그래야 IMU 100Hz가 안 끊기고 서보 떨림 걱정도 줄어요. 보내는 동안엔 PC에서 오는 글자를 놓칠 수 있어서 <code>A,VOICE</code>는 다 보낸 뒤에 와요 → hub는 ACK를 받고 다음 명령을 보내요.</p></div>
-
-<div class="card"><h3>큐브 MPU6050 · A4·A5</h3>
-<svg viewBox="0 0 320 190" role="img" aria-label="5V, GND, A4, A5에서 1미터 4가닥 선을 거쳐 큐브 안 GY-521의 VCC, GND, SDA, SCL로">
- <rect class="tag5" x="10" y="27" width="44" height="26" rx="5"/><text class="tb" x="32" y="45" text-anchor="middle" style="fill:var(--red)">5V</text>
- <rect class="tag" x="10" y="59" width="44" height="26" rx="5"/><text class="tb" x="32" y="77" text-anchor="middle">GND</text>
- <rect class="tag" x="10" y="91" width="44" height="26" rx="5"/><text class="tb" x="32" y="109" text-anchor="middle">A4</text>
- <rect class="tag" x="10" y="123" width="44" height="26" rx="5"/><text class="tb" x="32" y="141" text-anchor="middle">A5</text>
- <rect class="bxd" x="104" y="20" width="96" height="140" rx="12" style="fill:none"/>
- <text class="ts" x="152" y="178" text-anchor="middle">1m 4가닥 선</text>
- <path class="w v5" d="M54 40H220"/><path class="w gd" d="M54 72H220"/><path class="w k-sda" d="M54 104H220"/><path class="w k-scl" d="M54 136H220"/>
- <rect class="bx" x="220" y="20" width="90" height="140" rx="6"/>
- <g class="tl"><text x="228" y="44">VCC</text><text x="228" y="76">GND</text><text x="228" y="108">SDA</text><text x="228" y="140">SCL</text></g>
- <text class="tt" x="285" y="178" text-anchor="middle" style="font-size:13px">GY-521</text>
-</svg>
-<ul><li><b>센서에 선을 납땜</b>하고 글루건으로 덮어요. 꽂기만 하면 흔들 때 빠져요</li><li>큐브 안에서 선을 매듭·케이블타이로 고정해서 당겨도 납땜에 힘이 안 가게</li><li>SDA·SCL을 각각 GND 선과 꼬면 잡음이 줄어요. AD0·INT는 비워요</li><li>센서는 큐브 벽에 <b>꽉</b> 붙여요. 덜렁거리면 그 흔들림이 데이터에 섞여요</li></ul></div>
-
 </div></div></section>
 
 <section class="band" id="power"><div class="wrap">
-<h2>전원: 서보만 외부 5V로</h2>
+<h2>전원</h2>
 <div class="two">
 <div>
-<div class="bars" role="img" aria-label="5V 소비 전류 추정. USB 한도 500mA 선 대비 서보 정지 걸림 650mA가 넘음">
- <div class="bar"><span>Arduino UNO 자체</span><span class="tr"><span class="fl" style="display:block;width:7.7%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">약 50mA</span></div>
- <div class="bar"><span>MPU6050 + 조도 + 스위치</span><span class="tr"><span class="fl" style="display:block;width:1%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">약 5mA</span></div>
- <div class="bar"><span>LED 램프 (밝기 100)</span><span class="tr"><span class="fl" style="display:block;width:11.7%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">약 75mA</span></div>
- <div class="bar"><span>부저 (울릴 때)</span><span class="tr"><span class="fl" style="display:block;width:4.6%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">약 30mA</span></div>
- <div class="bar"><span>스피커 1W (재생 중)</span><span class="tr"><span class="fl" style="display:block;width:30.8%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">최대 약 200mA</span></div>
- <div class="bar"><span>서보 SG90 (움직일 때)</span><span class="tr"><span class="fl" style="display:block;width:38.5%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">100~250mA</span></div>
- <div class="bar"><span>서보 SG90 (끝에 걸려 멈춤)</span><span class="tr"><span class="fl hot" style="display:block;width:100%"></span><span class="limit" style="left:76.9%"></span></span><span class="v">약 650mA</span></div>
+<div class="bars" role="img" aria-label="Arduino UNO와 연결된 부품의 5V 소비 전류 추정">
+ <div class="bar"><span>Arduino UNO 자체</span><span class="tr"><span class="fl" style="display:block;width:10%"></span><span class="limit" style="left:100%"></span></span><span class="v">약 50mA</span></div>
+ <div class="bar"><span>LED 램프 (밝기 100)</span><span class="tr"><span class="fl" style="display:block;width:15%"></span><span class="limit" style="left:100%"></span></span><span class="v">약 75mA</span></div>
+ <div class="bar"><span>부저 (울릴 때)</span><span class="tr"><span class="fl" style="display:block;width:6%"></span><span class="limit" style="left:100%"></span></span><span class="v">약 30mA</span></div>
 </div>
 <p class="note">빨간 점선 = USB 포트 한도 500mA. 값은 데이터시트·흔한 측정치 기준 추정이에요. 실물에서는 USB 전류계로 확인하면 좋아요.</p>
 </div>
 <div>
-<p>서보와 스피커가 같이 움직이는 순간 USB 한도를 넘을 수 있어요. 서보가 블라인드 끝에 걸리면 혼자서도 넘어요. 그러면 Arduino 전압이 떨어져 <b>리셋되고, IMU 스트림이 끊겨서 그 순간의 동작 창이 깨져요.</b></p>
-<div class="warn"><b>그래서</b> 서보 빨강선은 외부 5V(어댑터 권장, 2A 이상 — 보조배터리는 서보가 쉬면 전류가 적어 저절로 꺼질 수 있어요)에 꽂고, 외부 −와 Arduino GND를 이어요(공통 GND). 서보 가까이에 470µF 캐패시터를 둬요. 나머지는 USB 전원으로 충분해요.</div>
-<p class="note" style="margin-top:12px">외부 전원이 당장 없으면 서보도 USB 5V로 시험은 할 수 있어요. 외부 전원 선을 뺀 뒤 b45에서 위 + 레일로 점퍼를 하나 꽂아요(외부 전원과 같이 꽂으면 안 돼요). 대신 블라인드가 끝에 걸리지 않게 각도를 0~180 안쪽으로 잡고, <code>--check</code>로 끊김 0인지 봐요.</p>
+<p>Arduino UNO는 젯슨의 USB에서 전원을 받아요. UNO의 5V와 GND에서 빵판 레일과 LED 램프에 전원을 공급해요. Nano는 젯슨에 연결한 별도 USB에서 전원을 받아요.</p>
 </div>
 </div>
 </div></section>
@@ -1373,15 +1210,12 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <h2>조립 순서</h2>
 <p class="note" style="margin:-6px 0 14px">체크하면 이 브라우저에만 저장돼요.</p>
 <ol class="steps" id="steps">
- <li><input type="checkbox" id="s1"><label for="s1"><b>11주차 배선 정리</b><br>스위치를 D6에서 <b>D2로 먼저</b> 옮기고(외부 10kΩ 풀업은 빼요), 그다음 LED를 D7에서 D6으로 옮겨요. LED 램프가 오기 전에는 이 LED 하나(+220Ω)를 NPN 컬렉터 자리에 꽂아 시험해도 돼요.</label></li>
- <li><input type="checkbox" id="s2"><label for="s2"><b>펌웨어 올리고 MPU 없이 점검</b><br>IDE 라이브러리 매니저에서 Servo 설치 → <code>cube_arduino</code> 업로드 → <code>python collect.py --check --actuators</code>. IMU는 <code>not_found</code>가 정상이고 스위치·조도·LED가 반응하면 돼요.</label></li>
- <li><input type="checkbox" id="s3"><label for="s3"><b>부저 트랜지스터 회로</b><br><code>--actuators</code>에서 confirm·alert 소리가 나는지 봐요.</label></li>
- <li><input type="checkbox" id="s4"><label for="s4"><b>서보 외부 전원</b><br>공통 GND, 470µF를 꽂고 서보가 0→90→180으로 움직이는지 봐요. 움직이는 동안 Arduino가 리셋되지 않는지(<code>I,BOOT</code>가 다시 안 뜨는지)도 확인해요.</label></li>
- <li><input type="checkbox" id="s5"><label for="s5"><b>MPU6050 먼저 빵판에 짧은 선으로</b><br><code>--check</code>로 약 100Hz, 끊김 0, 가만히 두면 1.0g인지 봐요. 여기서 안 되면 큐브 선 문제가 아니에요.</label></li>
- <li><input type="checkbox" id="s6"><label for="s6"><b>1m 선 납땜 → 큐브에 고정</b><br>다시 <code>--check</code>를 하고, <b>큐브를 30초 세게 흔들어도 끊김 0</b>인지 봐요. 끊기면 납땜·매듭부터 다시 봐요. 데이터 모으기 전에 큐브를 확정해요(모은 뒤 바꾸면 정확도가 떨어져요).</label></li>
- <li><input type="checkbox" id="s7"><label for="s7"><b>스피커 (부품 오면)</b><br>1kΩ과 BUSY를 연결해요. 시리얼 모니터에서 <code>C,VOL,20</code> → <code>C,VOICE,1</code> 보내고 <code>P,1</code>→<code>P,0</code>이 오는지, <code>C,VOICE,1</code> 직후 <code>C,PING</code>을 여러 번 보내 <code>A,PING</code>이 다 오는지 확인해요.</label></li>
- <li><input type="checkbox" id="s8"><label for="s8"><b>LED 램프</b><br>NPN·1kΩ을 꽂고 램프 + 선은 위 + 레일, LED− 선은 a15에. 시리얼 모니터에서 <code>C,LED,0</code> → <code>C,LED,50</code> → <code>C,LED,100</code>으로 밝기가 바뀌는지 봐요. CdS에 빛이 직접 안 닿게 놓아요.</label></li>
- <li><input type="checkbox" id="s9"><label for="s9"><b>젯슨에 꽂기</b><br>Arduino USB가 <code>/dev/ttyACM0</code>로 잡히는지, 사용자가 dialout 그룹인지 확인해요. 설정 파일의 포트만 바꾸면 돼요.</label></li>
+ <li><input type="checkbox" id="s1"><label for="s1"><b>UNO와 빵판 연결</b><br>5V·GND 레일을 연결하고, 핀 표를 따라 조도 센서(A0), LED 램프(D6), 부저(D8)를 배선해요.</label></li>
+ <li><input type="checkbox" id="s2"><label for="s2"><b>UNO 펌웨어 올리고 조도 센서 점검</b><br>기존 <code>cube_arduino</code>를 컴파일하려면 Arduino IDE에서 <code>Servo</code> 라이브러리를 설치해요. 업로드한 뒤 시리얼 모니터를 115200 baud로 열어요. 조도 센서를 가리면 <code>L</code> 값이 바뀌어요.</label></li>
+ <li><input type="checkbox" id="s3"><label for="s3"><b>부저 트랜지스터 회로</b><br>시리얼 모니터에서 <code>C,BEEP,confirm</code>과 <code>C,BEEP,alert</code>를 보내 부저 소리를 확인해요.</label></li>
+ <li><input type="checkbox" id="s5"><label for="s5"><b>Nano 큐브 USB 연결</b><br>Nano를 큐브 안에 고정하고 데이터 전송이 되는 USB 케이블로 젯슨에 연결해요. 시리얼 모니터에서 Nano 포트를 열고 큐브를 움직였을 때 IMU 데이터(<code>D</code> 줄)가 들어오는지 확인해요.</label></li>
+ <li><input type="checkbox" id="s8"><label for="s8"><b>LED 램프</b><br>NPN·1kΩ을 꽂고 램프 + 선은 위 + 레일, LED− 선은 a15에. UNO 시리얼 모니터에서 <code>C,LED,0</code> → <code>C,LED,50</code> → <code>C,LED,100</code>으로 밝기가 바뀌는지 봐요. CdS에 빛이 직접 안 닿게 놓아요.</label></li>
+ <li><input type="checkbox" id="s9"><label for="s9"><b>젯슨에서 두 USB 포트 지정</b><br><code>ls /dev/serial/by-id/</code>로 보드 이름을 찾아 <code>hub/config.json</code>의 <code>serial_port</code>에는 UNO, <code>imu_port</code>에는 Nano 경로를 적어요. 시리얼 모니터를 닫고 허브에서 IMU가 Nano 포트로 들어오는지 확인해요.</label></li>
 </ol>
 </div></section>
 
@@ -1389,25 +1223,21 @@ text{fill:currentColor;font-family:Inter,'Noto Sans KR',sans-serif}
 <h2>준비물</h2>
 <div class="two">
 <table class="stack"><thead><tr><th>부품</th><th>개수</th><th>어디에</th></tr></thead><tbody>
-<tr><td>저항 150Ω</td><td>6</td><td>LED 램프 (LED마다 하나, 램프 안에 납땜)</td></tr>
+<tr><td>저항 150Ω</td><td>6</td><td>LED 램프 (미니 빵판에서 LED마다 하나)</td></tr>
+<tr><td>170홀 미니 빵판과 수–수 점퍼선</td><td>빵판 1개, 점퍼선 12개</td><td><a href="lamp.html#mini-board">램프 내부 배선</a></td></tr>
 <tr><td>LED (흰색 권장)</td><td>6</td><td>LED 램프</td></tr>
-<tr><td>저항 1kΩ</td><td>3</td><td>부저 베이스, 램프 베이스, 스피커 RX</td></tr>
+<tr><td>저항 1kΩ</td><td>2</td><td>부저 베이스, 램프 베이스</td></tr>
 <tr><td>저항 10kΩ</td><td>1</td><td>조도 분압 (13주차 것)</td></tr>
 <tr><td>NPN 트랜지스터</td><td>2</td><td>부저, LED 램프 (2N2222·S8050·BC547 중 키트에 있는 것)</td></tr>
-<tr><td>전해 캐패시터 470µF, 16V 또는 25V (지름 10mm 이하 — 35V·50V짜리는 굵어서 옆 구멍을 덮어요)</td><td>1</td><td>서보 전원</td></tr>
-<tr><td>외부 5V 2A 어댑터 + USB 전원 분리 선 (보조배터리는 서보가 쉬면 꺼질 수 있어요)</td><td>1</td><td>서보 전원</td></tr>
-<tr><td>부드러운 4가닥 선 1m (안 쓰는 USB·이어폰 선)</td><td>1</td><td>큐브 ↔ Arduino</td></tr>
+<tr><td>USB 데이터 케이블</td><td>2</td><td>젯슨 ↔ UNO, 젯슨 ↔ Nano 큐브</td></tr>
 <tr><td>수축튜브 · 글루건 · 케이블타이 · 스펀지</td><td>조금</td><td>큐브 고정</td></tr>
 <tr><td>딱딱한 플라스틱 상자 (손바닥 크기)</td><td>1</td><td>큐브 몸체. 두드리면 소리가 잘 나야 해요</td></tr>
 </tbody></table>
 <div class="card"><h3>실물에서 꼭 확인할 것</h3><ul>
  <li>트랜지스터 다리 순서 — 두 개 다. 글씨로 모델 확인, 안 보이면 멀티미터 다이오드 모드(빨강을 가운데 다리에, 양쪽 0.6~0.7V, 조금 더 높은 쪽이 E)</li>
  <li>빵판 레일 색(빨강 +, 파랑 −)과 가운데서 끊긴 레일인지, 꽂기 전에 + 레일과 − 레일이 안 붙어 있는지</li>
- <li>캐패시터 − 표시 띠가 e46, 부저 + 표시가 j33</li>
- <li>스피커 모듈 TX/RX 라벨 방향, BUSY가 재생 중 LOW인지</li>
- <li>GY-521 보드에 3.3V 레귤레이터(작은 3다리 칩)가 있는지 (있으면 VCC 5V OK)</li>
- <li>서보 움직일 때 Arduino 리셋 여부, 30초 흔들기 끊김 0</li>
- <li>스피커가 마이크 가까이 있으면 탭 소리 인식에 섞여요 → 서로 떨어뜨려요</li>
+ <li>부저 + 표시가 j33</li>
+ <li>큐브를 흔들어도 USB가 빠지지 않고 IMU 데이터가 들어오는지</li>
 </ul></div>
 </div>
 </div></section>
