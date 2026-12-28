@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>제스처 큐브 리모컨 · 트랜지스터 없는 배선도</title>
+  <style>
+    :root { color-scheme: light dark; --blue: light-dark(#1642ad, #a6baff); --panel: light-dark(#eff4ff, #171e2e); --line: light-dark(#b9c6df, #465574); }
+    body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; }
+    main { max-width: 49rem; margin-inline: auto; padding: 2rem clamp(1rem, 4vw, 2rem) 3rem; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.65rem); margin: 0 0 .75rem; }
+    h2 { margin: 2.1rem 0 .6rem; }
+    h3 { margin: 1.2rem 0 .4rem; }
+    p, ol { margin: .6rem 0; }
+    ol { padding-inline-start: 1.5rem; }
+    li + li { margin-top: .35rem; }
+    a { color: var(--blue); }
+    figure { margin: .75rem 0; padding: .8rem clamp(.7rem, 3vw, 1.3rem); border: 1px solid var(--line); border-radius: .6rem; background: var(--panel); }
+    svg { display: block; width: 100%; height: auto; max-width: 35rem; margin-inline: auto; }
+    svg path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    svg text { fill: currentColor; font: 600 17px system-ui, sans-serif; text-anchor: middle; }
+    figcaption { font-size: .95rem; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .8rem 0; }
+    dt { font-weight: 700; }
+    dd { margin: 0; }
+    code { background: var(--panel); padding: .1em .3em; border-radius: .2rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>트랜지스터 없는 배선도</h1>
+    <p>Arduino UNO의 D6으로 LED를 켜고, Nano 33 BLE 큐브의 IMU는 USB로 읽는 시연 구성입니다. 모델명을 모르는 2핀 부저는 분리해 두고, 조도센서용 A0도 비워 둡니다.</p>
+  </header>
+
+  <section>
+    <h2>LED 1개 연결</h2>
+    <p>준비물은 LED 1개, 330Ω 저항 1개, 점퍼선 2개입니다. USB 전원을 뽑은 상태에서 배선하세요.</p>
+    <figure>
+      <svg viewBox="0 0 480 120" role="img" aria-labelledby="led-title led-desc">
+        <title id="led-title">Arduino UNO D6 LED 회로</title>
+        <desc id="led-desc">D6에서 330옴 저항을 거쳐 LED의 긴 다리로 연결합니다. LED의 짧은 다리는 UNO GND로 연결합니다.</desc>
+        <text x="35" y="55">D6</text>
+        <path d="M56 49H109l6-10 10 20 10-20 10 20 10-20 10 20 6-10h86m0-14v28l24-14zm24 0v28m0-14h112"/>
+        <path d="m266 26 10-10m-6 0h6v6m6 4 10-10m-6 0h6v6"/>
+        <text x="425" y="55">GND</text>
+        <text x="140" y="89">330Ω</text>
+        <text x="269" y="89">LED</text>
+        <text x="269" y="112">＋ 긴 다리 · 짧은 다리 −</text>
+      </svg>
+      <figcaption>D6 → 330Ω → LED 긴 다리(+). LED 짧은 다리(−) → UNO GND.</figcaption>
+    </figure>
+    <h3>빵판에 꽂는 예</h3>
+    <p>아래 위치는 a–e가 같은 열에서 서로 연결된 일반 빵판 기준입니다.</p>
+    <dl>
+      <dt>D6 점퍼선</dt><dd>UNO D6 → e10</dd>
+      <dt>330Ω 저항</dt><dd>a10 ↔ a15</dd>
+      <dt>LED</dt><dd>긴 다리 b15, 짧은 다리 b18</dd>
+      <dt>GND 점퍼선</dt><dd>UNO GND → e18</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>LED 6개로 시연하는 경우</h2>
+    <p>LED마다 <strong>2.2kΩ 저항을 하나씩</strong> 달아 위 회로를 6줄 병렬로 연결할 수 있습니다. 여섯 저항의 입력을 D6에 모으고, 여섯 LED의 짧은 다리를 GND에 모으세요. 이 구성의 전류는 5V 기준 보수적으로 합계 약 14mA 이하이며, 흰색 LED는 밝기가 낮을 수 있습니다.</p>
+    <p>반드시 각 가지에 2.2kΩ을 사용하세요. 기존 램프의 150Ω 저항 6개를 그대로 둔 채 D6에 연결하면 UNO 핀의 전류 범위를 넘길 수 있습니다.</p>
+  </section>
+
+  <section>
+    <h2>연결 확인</h2>
+    <ol>
+      <li>젯슨에서 UNO와 Nano 큐브를 각각 USB 데이터 케이블로 연결합니다.</li>
+      <li>UNO에 기존 <code>cube_arduino.ino</code>를 올립니다. UNO 시리얼 모니터를 115200 baud, 줄 끝 <code>Newline</code>으로 설정합니다.</li>
+      <li><code>C,LED,100</code>을 보내 켜고, <code>C,LED,0</code>을 보내 꺼지는지 확인합니다. 동작 중 밝기를 바꾸려면 <code>C,LED,50</code>을 보냅니다.</li>
+      <li>Nano 포트에서 큐브를 움직여 <code>D,...</code> IMU 데이터가 들어오는지 확인합니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>부저도 울려야 하는 경우</h2>
+    <p>이 시연 배선은 조명과 IMU를 지원합니다. 소리가 필요하면 제조사가 UNO GPIO 직접 구동을 허용하는 5V 능동 부저를 사용하세요. 구동 전류와 극성이 확인된 부품을 쓰면 기존 D8의 HIGH/LOW 명령으로 제어할 수 있습니다. 지금 가지고 있는 정격 미확인 2핀 부저는 D8에서 분리해 두세요.</p>
+  </section>
+
+  <footer><p><a href="wiring.html">트랜지스터를 사용하는 LED 램프·부저 시연 배선도</a></p></footer>
+</main>
+</body>
+</html>
