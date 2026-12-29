@@ -1,7 +1,79 @@
 # 제스처 큐브 리모컨
 
+큐브를 흔들고 두드리고 돌리거나 말로 명령하면, Jetson Orin Nano 안의 0.6B LLM이 지금 조명·타이머·모드 상태를 보고 어떤 함수를 부를지 정해서 LED 램프와 타이머를 움직이고, 한 일을 문장으로 알려 주는 프로젝트입니다. 클라우드 없이 젯슨 한 대에서 돕니다.
+
+- 지능형 IoT 통신시스템 2026 기말 프로젝트, 3인 팀 (강선우·김승하·백찬희)
+- 시연 영상: [1분 편집본](https://github.com/sunwookang0314-stack/gesture-cube-remote/releases/tag/demo-1213) (12/13, 실물 젯슨. 팀원 강선우의 사본 레포 릴리스에 있습니다)
+
+## 결과
+
+팀 전체 결과입니다.
+
+| 항목 | 결과 (측정 조건) |
+|---|---|
+| LLM 함수 호출 정확도 | Qwen3 0.6B 튜닝 전 18.1% → LoRA v4 98.1%, 같은 GGUF Q8_0을 젯슨에서 다시 채점해도 98.1% (test 160상황) |
+| 동작 인식 1D CNN | TensorRT FP16 배치 1, test 93/95창 |
+| 음성 명령 | whisper.cpp base, 받아쓰기 11/13, 함수 호출 12/12, 받아쓰기 4.4초 (12/12 젯슨, 13문장) |
+| 반응 시간 | 동작 → 조명 2.1초, 동작 → 보고 문장 2.9초 (중앙값, 12/12 젯슨 실물) |
+| 실물 동작 | 흔들기 10/10, 돌리기 3/3, 한 번 두드리기 8/14, 두 번 두드리기 3/7 (12/12 젯슨, 아래 "남은 문제") |
+
+## 내가 맡은 부분 (김승하)
+
+센서 입력부터 LLM 호출, 장치 실행, 보고까지를 하나로 잇는 허브와 Arduino 펌웨어, 젯슨 환경을 맡았습니다.
+
+- **허브 메인 루프** (`hub/main.py`): 입력 큐(명령 > 이벤트 > 동작), LLM 호출 앞뒤의 규칙, 장치 실행과 ACK 확인, 시연 전 점검(`--check`), JSONL 로그
+- **장치 연결** (`hub/serial_link.py`, `hub/dial.py`): 100Hz IMU 수신과 명령·ACK 처리, USB 재연결, 큐브를 돌린 각도로 밝기를 바꾸는 다이얼
+- **마이크 음성 명령**: 녹음 → 무음 거르기 → 받아쓰기 → LLM 연결과 노트북용 말하기 버튼(`jetson/voice_button.py`). 받아쓰기 함수(`hub/stt.py`)는 백찬희가 만든 것을 썼습니다
+- **Arduino UNO 펌웨어** (`firmware/cube_arduino/`): `delay()` 없는 비차단 구조와 Serial 규칙. 12/10 배선에 맞춘 v2-led4 수정은 강선우가 했습니다
+- **데이터 수집** (`gesture/collect.py`, `check_file.py`, `segment.py` 첫 판): 동작 녹음, 녹음 파일 점검, 창 자르기
+- **젯슨 설치·점검** (`jetson/jetson_setup.sh`, `jetson_check.sh`, `install_wheels.sh`): 빠진 것만 설치, 인터넷 없이 파이썬 패키지 설치
+- **측정**: 로그 정리 도구(`hub/report_logs.py`), 12/12 젯슨 실물 측정
+- 그 밖에 배선도 초안, 설계 문서, 보고서·발표자료
+
+LLM 튜닝과 함수 정의, 동작 모델 학습·TensorRT, 큐브 제작은 강선우, 폰 MQTT와 Whisper 받아쓰기 코드, 최종 핀 연결표는 백찬희가 맡았습니다. 기여도는 셋이 1/3씩이고, 자세한 분담은 맨 아래 [8. 팀원 및 역할](#8-팀원-및-역할)에 있습니다.
+
+## 허브가 하는 일
+
+```
+동작(IMU) ─┐
+음성·글자 ─┼→ 우선순위 큐 → 거르기 → LLM 한 턴 → 장치 실행·ACK → 보고 문장·로그
+이벤트 ────┘  (한 번에 하나)  (신뢰도·상태)  (함수 선택)   (실패 확인)
+```
+
+LLM은 어떤 함수를 부를지만 정하고, 빨라야 하거나 틀리면 안 되는 일은 코드가 처리합니다.
+
+- **다이얼은 LLM을 거치지 않습니다.** LLM은 `start_dial()`로 시작만 시키고, 돌리는 동안의 밝기는 허브가 자이로 값을 적분해 바로 바꿉니다.
+- **장치가 응답했을 때만 성공으로 봅니다.** ACK가 1초 안에 안 오면 실패로 처리하고, 상태에는 실제로 바뀐 값만 남깁니다.
+- **부품이 없어도 돌아갑니다.** Arduino·동작 모델·LLM·MQTT를 따로따로 가짜로 바꿀 수 있어서, 팀원 모듈이 나오기 전에도 노트북에서 전체 흐름을 확인했습니다.
+
+부품 없이 바로 돌려 보려면:
+
+```bash
+pip install numpy jinja2 requests
+python3 hub/main.py --fake --script hub/check_1211.txt
+```
+
+`--fake`에서는 LLM 대신 정답 규칙(`llm/rules.py`)이 답합니다.
+
+## 풀면서 배운 것
+
+- **다이얼이 끝나는 순간에 다른 명령이 겹치는 문제.** 다이얼 종료 이벤트가 큐에서 기다리는 사이 명령이 먼저 처리되면, 늦게 처리된 종료가 조명을 다시 건드릴 수 있었습니다. 명령을 처리하기 전에 다이얼을 먼저 마무리하고, 다이얼마다 세션 번호를 붙여 지난 세션의 종료 이벤트는 버리게 했습니다. 팀원 코드 리뷰(PR #10)에서 나온 문제입니다.
+- **말을 안 했는데 명령이 실행되는 문제.** 무음을 넣으면 Whisper가 "구독과 좋아요" 같은 문장을 지어내 LLM까지 넘어갔습니다. 최댓값 500으로 거르니 잡음(최대 547)이 통과해서, 실제 녹음을 재 보고 "크기 1000을 넘는 소리가 0.1초 미만이면 버림"으로 바꿨습니다. 문장 녹음 14개는 이 소리가 0.26~1.02초였습니다.
+- **10초 타이머인데 "1분 남았어요"라고 말하는 문제.** LLM 입력은 남은 시간을 분 단위로 올림해서 넣습니다. 입력 형식을 바꾸면 학습한 데이터와 달라지므로 그대로 두고, 1분 미만일 때 허브가 보고 문장만 초로 바꿨습니다.
+
+## 남은 문제
+
+- 실물 두드리기 인식률(한 번 8/14, 두 번 3/7)이 test 세트(93/95창)보다 많이 낮습니다. 한 번 두드리기 14번 중 6번은 두 번 두드리기로 잘못 인식됐습니다.
+- 음성 명령은 확인 단계 없이 바로 실행해서, 받아쓰기가 틀리면 틀린 대로 실행됩니다. 녹음 길이도 4초로 고정이고 받아쓰기에 4.4초가 더 걸립니다.
+
+---
+
+아래는 팀이 함께 쓴 README입니다 (실행 방법·핀 연결·재현 절차).
+
+## 팀 README
+
 > 손에 쥔 큐브를 흔들고·두드리고·돌리거나 마이크에 말하면, 젯슨 안의 작은 LLM이 지금 상황(조명·타이머·시각·모드)을 보고 조명·타이머를 알맞게 움직이고 무엇을 했는지 알려 준다. 인터넷 없이 젯슨 안에서만 돈다.
-> 시연 영상: TBD (12/14 발표)
+> 시연 영상: [1분 편집본](https://github.com/sunwookang0314-stack/gesture-cube-remote/releases/tag/demo-1213)
 
 지능형 IoT 통신시스템 2026 기말 프로젝트 — Jetson Orin Nano 기반 LLM 오케스트레이터 + 딥러닝 전문가 모델 지능형 IoT 에이전트 (Perceive → Plan → Act → Report)
 
@@ -16,7 +88,7 @@ USB 마이크 ──────────────────────
 
 설계 전체: [`docs/AIoT_기말프로젝트_방향성_최종.md`](docs/AIoT_기말프로젝트_방향성_최종.md) · 최종 핀 연결표(12/10): [`docs/arduino-pin-connections.md`](docs/arduino-pin-connections.md) (이전 배선도 [`docs/wiring.html`](docs/wiring.html)) · 진행 상황: [`docs/TODO.md`](docs/TODO.md)
 
-## 1. 시스템 구성
+### 1. 시스템 구성
 
 - **Jetson 모델 / JetPack 버전**: Jetson Orin Nano 8GB Super 개발자 키트 / JetPack 6.2.1 (L4T R36.4.4), Python 3.10, 전력 모드 MAXN_SUPER (`llm/results/jetson_env.txt`, `docs/점검_1209_젯슨_파이프라인.md`)
 - **LLM 오케스트레이터**: Qwen3 0.6B + LoRA 튜닝(v4) → GGUF Q8_0 → `llama-server`. 같은 test 160상황 함수 호출 정확도 튜닝 전 18.1%(판단 규칙을 system 문구에 넣어도 18.8%) → **튜닝 후 98.1%**, 같은 GGUF를 젯슨에서 다시 채점해도 98.1% (`llm/results/`, [`llm/README.md`](llm/README.md) "v4 결과")
@@ -37,7 +109,7 @@ USB 마이크 ──────────────────────
 
 폰 MQTT(`hub/mqtt_link.py`, `cube/cmd`·`cube/log`)는 12/7 아이폰으로 주고받는 것까지 확인했지만, 명령은 큐브 동작이랑 음성으로 넣을 수 있고 알림은 부저랑 스피커로 나와서 시연에서는 뺐다. 허브는 `--mqtt fake`로 켜고, 폰으로 갈 메시지는 허브 화면에 `[폰]` 줄로 찍힌다.
 
-## 2. 디렉터리 구조
+### 2. 디렉터리 구조
 
 ```
 docs/       방향성 문서(처음 설계, 뒤집기·폰 장면은 그 뒤에 뺌), TODO(진행 기록), arduino-pin-connections.md(12/10 최종 핀 연결표),
@@ -56,7 +128,7 @@ jetson/     젯슨 점검(jetson_check.sh)·설치(jetson_setup.sh), Whisper 설
 
 팀원 모듈과 맞춘 함수 모양(동작 인식 `GestureRecognizer`, `run_turn`, `mqtt_link`)은 [`hub/README.md`](hub/README.md) "팀원 모듈과 맞춘 모양".
 
-## 3. 전문가 모델 준비
+### 3. 전문가 모델 준비
 
 - **모델 파일 다운로드**: 시연 모델(invlag, test 95창 중 93창)은 git에 없고 릴리스 [`gesture-model-1210`](https://github.com/sxnhxa/iot_final/releases/tag/gesture-model-1210)에 있다. 아래는 레포 루트(`~/iot_final`, 5장에서 clone)에서 돌린다
 
@@ -79,7 +151,7 @@ python prep_trt.py data/windows_notail.npz out/model.onnx --out trt_inputs_retra
 
 - **TensorRT 엔진 빌드** (젯슨, `trt_inputs`가 있는 `gesture` 폴더): `python3 bench_trt.py trt_inputs --out trt_results` → FP32(TF32 끔)/FP16/INT8 × 배치 1·8·32·128 엔진 12개를 만들고 정확도·지연까지 잰다. 재기 전에 `sudo jetson_clocks`로 클럭을 고정하고 LLM 서버는 꺼 둔다(`bench_trt.py` 맨 위 설명). 시연은 `trt_results/engines/fp16_b1.engine`. 엔진 찾는 순서와 주의할 점은 [`gesture/MODEL.md`](gesture/MODEL.md) 6절
 
-## 4. LLM Fine-tuning (Colab · Kaggle)
+### 4. LLM Fine-tuning (Colab · Kaggle)
 
 - 노트북: [`llm/colab/`](llm/colab/) — 시연 모델(v4)은 Colab판 `finetune_qwen3-0.6b-v4.ipynb` [Open in Colab](https://colab.research.google.com/github/sxnhxa/iot_final/blob/main/llm/colab/finetune_qwen3-0.6b-v4.ipynb)와 같은 칸의 Kaggle판 `finetune_qwen3-0.6b-v4_kaggle.ipynb`. 시연용 GGUF는 Kaggle판으로 만들었고(무료 T4, 전체 6.45시간, Kaggle로 학습하는 건 교수님께 확인받음) 셀 출력은 [`llm/kaggle_runs/`](llm/kaggle_runs/)에 판마다 있다. v1~v3·FunctionGemma 노트북도 같은 폴더. 노트북은 `colab/make_notebook_v4.py`(v4)·`colab/make_notebooks.py`(v1~v3)로 만든다
 - 데이터셋: `llm/data/train_v4.jsonl`(학습 10,282줄) · `dev.jsonl`+`dev_v4.jsonl`(체크포인트 고르기 300상황) · `demo_v4.jsonl`(시연 대본 모의 89상황) · `test.jsonl`(평가 160상황, 튜닝 전후 같은 것). messages 형식, 정답은 `llm/rules.py`가 만든다 (방향성 문서 5장)
@@ -87,7 +159,7 @@ python prep_trt.py data/windows_notail.npz out/model.onnx --out trt_inputs_retra
 - 시연에 쓴 GGUF는 릴리스 [`llm-v4`](https://github.com/sxnhxa/iot_final/releases/tag/llm-v4): `gh release download llm-v4 -R sxnhxa/iot_final -p "*.gguf"` (gh가 없으면 릴리스 페이지에서 직접)
 - 자세한 것: [`llm/README.md`](llm/README.md)
 
-## 5. Jetson 환경 설치
+### 5. Jetson 환경 설치
 
 ```bash
 git clone https://github.com/sxnhxa/iot_final ~/iot_final && cd ~/iot_final   # 젯슨 스크립트들이 ~/iot_final 위치를 가정
@@ -109,7 +181,7 @@ docker run -d --name cube_demo --runtime=nvidia --network host \
 # 끄기: docker rm -f cube_demo
 ```
 
-## 6. 실행 방법
+### 6. 실행 방법
 
 1. 펌웨어: UNO는 Arduino IDE로 `firmware/cube_arduino/cube_arduino.ino`, 큐브 안 Nano 33 BLE는 `firmware/cube_nano33ble/`를 arduino-cli로 올린다 ([`docs/cube_build.md`](docs/cube_build.md) 4절)
 2. 포트: 보드 두 개를 젯슨에 꽂고 `ls /dev/serial/by-id/`에 나온 이름을 `hub/config.json`의 `serial_port`(UNO)·`imu_port`(Nano)에 적는다 (`ACM0`·`ACM1` 번호는 꽂는 순서에 따라 바뀜, [`hub/README.md`](hub/README.md) "센서 보드가 따로일 때")
@@ -124,7 +196,7 @@ python3 hub/main.py --fake --script hub/check_1211.txt     # 부품·모델 없�
 
 부품마다 가짜로 바꾸는 옵션(`--serial fake` `--gestures keys` `--llm rules` `--light fake` `--mqtt fake`)과 설정(`hub/config.json`)은 [`hub/README.md`](hub/README.md). `hub/demo_scenes.txt`는 뒤집기·폰 장면이 들어 있는 옛 대본이라 지금 설정(flip 1.01)으로 돌리면 그 장면은 인식 안 됨으로 끝난다. 지금 시연 순서는 7장 표.
 
-### 음성으로 명령 (마이크 + 노트북 스피커)
+#### 음성으로 명령 (마이크 + 노트북 스피커)
 
 ```bash
 # 젯슨: 허브를 파이프 입력으로 켠다 (USB가 끊겨도 허브는 안 꺼짐)
@@ -137,7 +209,7 @@ python3 jetson/voice_button.py
 
 허브 입력에 `v`를 넣어도 같다(`printf 'v\n' > ~/hub_in`). 말소리가 없으면(크기 1000 넘는 소리 0.1초 미만) 받아쓰지 않는다. 확인 단계 없이 바로 실행하므로 받아쓰기가 틀리면 틀린 대로 실행된다. 노트북에는 젯슨 SSH 키를 등록해 둔다(안 하면 엔터마다 비밀번호를 묻는다).
 
-## 7. 검증 방법
+### 7. 검증 방법
 
 - **테스트 시나리오** (시연 순서, 허브 `python3 hub/main.py --mqtt fake`로 실물 실행. 기대 함수 호출은 `llm/rules.py` 정답 규칙, 규칙 자체 검사는 `cd llm && python test_rules.py`)
 
@@ -157,7 +229,7 @@ python3 jetson/voice_button.py
 - **전체 루프 지연**: `hub/logs/*.jsonl`의 `llm_ms`·`loop_ms`, 정리는 `python hub/report_logs.py hub/logs/*.jsonl` (`--tegra`·`--md`·`--json` 옵션은 [`hub/README.md`](hub/README.md))
 - **음성**: `python3 jetson/voice_check.py` — 문장 13개를 녹음해 모델별(tiny·base·small) 받아쓰기 일치·초, 받아쓴 글로 LLM 함수 호출 일치를 잰다 → `build/voice/<시각>/summary.txt`
 
-## 8. 팀원 및 역할
+### 8. 팀원 및 역할
 
 | 팀원 | 담당 역할 (구체적 작업·산출물) | 기여도(%) |
 |------|------|------|
